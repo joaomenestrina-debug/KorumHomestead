@@ -6,7 +6,7 @@ oportunidade e o XP do evento, e nada além disso.*
 
 ## 1. Quando acontecem
 
-- **Só com o jogo aberto.** Um evento aparece a cada **45 a 120 minutos** de jogo (sorteado). Com o jogo fechado não
+- **Só com o jogo aberto.** Um evento aparece a cada **20 a 45 minutos** de jogo (sorteado; eram 45 a 120 até 30/11, ver §9). Com o jogo fechado não
   surge nenhum: assim ninguém volta e encontra uma fila de eventos perdidos.
 - **No máximo 2 ao mesmo tempo.** Com 2 abertos, o próximo espera.
 - **O prazo corre pelo relógio**, também com o jogo fechado: quem sai com um evento aberto pode perdê-lo.
@@ -94,3 +94,23 @@ davam **42%** da Horta em moedas.
 (moedas em % do que a Horta rende por hora; 2000 eventos sorteados por nível.) O XP não tinha limite na especificação;
 fica registrado. O nível 1 é alto porque um nível ali custa pouco XP e o primeiro evento só chega depois de 45 min de
 jogo, quando o jogador já passou dele. Testes: `tests/test_events.py` (`Economy`).
+
+## 9. Mais visitantes (30/11, pedido do dono: "não recebo quase nada de eventos")
+
+- **A espera não recomeça.** Até aqui, cada login e cada `/reload` sorteava uma espera inteira de novo, então quem recarrega
+  a interface ou joga sessões curtas quase não via visitante. Agora o tempo fora do jogo continua sem contar, mas o tempo
+  já jogado conta: a espera segue de onde parou (`Events:OnLogin`, `events.last`).
+- **Com 2 abertos, o próximo espera a vaga** em vez de perder a vez: chega assim que um é atendido ou vai embora.
+- **20 a 45 min** entre eventos (média ~32 min, eram ~82): cerca de 2,5× mais visitantes. Para o total continuar abaixo
+  de 20% da Horta, cada um paga menos: teto do pedido urgente e do mercador de 20 para **5 min** de Horta (`capMinutes`),
+  peixe e minério raros com peso 5 (eram 12,5) e a caravana dando 1,05–1,15× (era 1,1–1,3×).
+
+| Vila | Moedas | Moedas + valor |
+|---|---|---|
+| 1 | 16% | 17% |
+| 10 | 13% | 14% |
+| 30 | 12% | 14% |
+| 50 | 13% | 14% |
+| 60 | 16% | 19% |
+
+(em % do que a Horta rende por hora; 2000 eventos sorteados por nível.)

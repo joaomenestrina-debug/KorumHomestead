@@ -44,6 +44,20 @@ class Clock(Base):
         self.lua.execute(f"NS.Events:Update(); NOW = NOW + 10 * {HOUR}; NS.Events:OnLogin(); NS.Events:Update()")
         self.assertEqual(self.open_count(), 0)                   # nothing waiting at login after a long time away
 
+    def test_a_reload_keeps_the_play_already_done(self):
+        self.lua.execute("NS.Events:Update(); NS.db.events.nextAt = NOW + 600")
+        self.lua.execute(f"NOW = NOW + 500; NS.Events:Update(); NOW = NOW + {HOUR}; NS.Events:OnLogin(); NS.Events:Update()")
+        self.assertEqual(self.open_count(), 0)                   # the hour away did not count
+        self.lua.execute("NOW = NOW + 120; NS.Events:Update()")
+        self.assertEqual(self.open_count(), 1)                   # 100 s of play were left, not a whole gap
+
+    def test_with_two_open_the_next_one_waits_for_a_place(self):
+        self.spawn("caravan"); self.spawn("caravan")
+        self.lua.execute(f"NS.Events:Update(); NS.db.events.nextAt = NOW + 60; NOW = NOW + 120; NS.Events:Update()")
+        self.assertEqual(self.open_count(), 2)
+        self.lua.execute("table.remove(NS.Events:Open(), 1); NOW = NOW + 1; NS.Events:Update()")
+        self.assertEqual(self.open_count(), 2)                   # the place freed is filled at once
+
     def test_a_missed_event_goes_away_and_takes_nothing(self):
         self.spawn("merchant")
         coins, crops = self.ev("NS.db.coins"), self.ev("NS.Village:Stored()")
@@ -77,10 +91,10 @@ class Kinds(Base):
         self.assertAlmostEqual(price, value * 2, delta=max(2, value * 0.06))
         coins = self.ev("NS.db.coins")
         wants = self.ev(f"NS.Events:Get({id_}).left")         # up to twenty (fewer for a costly item: the cap)
-        self.assertTrue(5 < wants <= 20)
-        self.lua.execute(f"NS.Events:Sell({id_}, 5)")
-        self.assertEqual(self.ev("NS.db.coins"), coins + 5 * price)
-        self.assertEqual(self.ev(f"NS.Events:Get({id_}).left"), wants - 5)
+        self.assertTrue(2 <= wants <= 20)
+        self.lua.execute(f"NS.Events:Sell({id_}, 1)")
+        self.assertEqual(self.ev("NS.db.coins"), coins + price)
+        self.assertEqual(self.ev(f"NS.Events:Get({id_}).left"), wants - 1)
         self.lua.execute(f"NS.Events:Sell({id_})")                          # the rest he wants
         self.assertEqual(self.open_count(), 0)
 

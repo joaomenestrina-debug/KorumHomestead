@@ -178,11 +178,11 @@ B.RARE_ORDER = {"lobster", "eel", "firefin", "truesilver", "darkiron", "arcane"}
 --                   what the Garden makes now: late herbs and Workshop items are worth hours of a plot each, so past this
 --                   they ask or buy fewer units (the price stays double)
 B.EVENTS = {
-    gapMin = 2700, gapMax = 7200, maxOpen = 2, capMinutes = 20,
-    weights = {urgent = 30, merchant = 25, caravan = 20, fish = 12.5, ore = 12.5, call = 40},
+    gapMin = 1200, gapMax = 2700, maxOpen = 2, capMinutes = 5,     -- owner, 30/11: more often, each a bit less
+    weights = {urgent = 30, merchant = 25, caravan = 20, fish = 5, ore = 5, call = 40},
     urgent = {time = 2700, qtyFactor = 1.5, payFactor = 2, xpFactor = 3},
     merchant = {time = 7200, priceFactor = 2, max = 20},
-    caravan = {time = 10800, trades = 3, gainMin = 1.1, gainMax = 1.3},
+    caravan = {time = 10800, trades = 3, gainMin = 1.05, gainMax = 1.15},
     fish = {time = 14400, findXP = 0.1},
     ore = {time = 14400, findXP = 0.1},
 }

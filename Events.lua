@@ -274,18 +274,27 @@ function E:Update()
             s.missed[#s.missed + 1] = e.kind
         end
     end
+    s.last = now
     if s.nextAt == 0 then s.nextAt = now + NextGap() end
-    if now >= s.nextAt then
+    -- with two open the next one waits for a place, so it comes as soon as one is answered or goes away (owner, 30/11)
+    if now >= s.nextAt and #s.open < B.EVENTS.maxOpen then
         s.nextAt = now + NextGap()
-        if #s.open < B.EVENTS.maxOpen then return self:Spawn() end
+        return self:Spawn()
     end
     return nil
 end
 
--- at login the time away does not count as play: the next event is a whole gap from now
+-- at login the time away does not count as play, and the play already done still counts: the wait goes on from where
+-- it stopped, so a /reload or a short session does not start it over (owner, 30/11: "almost no events")
 function E:OnLogin()
     local s = Store()
-    s.nextAt = KH.Now() + NextGap()
+    local now = KH.Now()
+    if s.last and s.nextAt > 0 and now >= s.last then
+        s.nextAt = s.nextAt + (now - s.last)
+    else
+        s.nextAt = now + NextGap()
+    end
+    s.last = now
 end
 
 function E:Open()
