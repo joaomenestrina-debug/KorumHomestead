@@ -20,7 +20,7 @@ São cinco pessoas que trabalham **para você, o dono da vila**. Cada uma coment
   Sem travessão (—).
 - **História do WoW Forever** só com o que está em [`historia-forever.md`](historia-forever.md).
 - Eles se conhecem e **podem citar uns aos outros** de vez em quando ("A Capataz diz que..."), sem virar novela.
-- Tratam o jogador como **o dono**: "senhor(a) da vila", "patrão", com o grau de ironia de cada um.
+- Tratam o jogador como quem manda na vila, com o grau de ironia de cada um, mas **sem vocativo de gênero** em português (nada de "dono", "senhor(a)", "patrão"; decisão do dono em 01/12): falam com "você" ou sem chamar. Em inglês, "owner" serve.
 
 ## Os cinco
 
