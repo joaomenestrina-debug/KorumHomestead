@@ -6,6 +6,7 @@
 - Achievements, like the ones of WoW: milestones of the Village, the Garden, the buildings, the Market, the Workshop, the followers, the dungeons and the visitors, each with its points, and a last one for having them all. Every one is visible with what it asks and how far you are: the trophy at the top of the window.
 - Five people of the village speak its alerts, each about their own part (the Steward, the Foreman, the Clerk, the Butler and the Advisor), and the icon on the screen shows the face of who speaks. The Steward teaches the first steps and the Butler announces each version. They can be turned off in the Settings ("The characters speak").
 - Visitors come more often, about every 20 to 45 minutes of play, and a /reload or a short session no longer starts the wait over; each one asks and pays a little less, so together they stay a bonus next to the Garden.
+- Easier to read and safer to use: the large button of the Barn keeps what an order, the order of the day or the next work needs (a lock marks it) and a sale can be undone for a few seconds; paler texts have more contrast; numbers use a point for thousands in Portuguese; the header shows how far the next Village level is; the followers show their quality in words, the dungeon says how many threats are countered and the chance says if it is risky; the Workshop and the caravan say what it takes and what you have.
 
 ### Em português
 - A lista de seguidores mostra a arma e a armadura que cada um usa, ao lado das habilidades.
@@ -13,6 +14,7 @@
 - Conquistas, como as do WoW: marcos da Vila, da Horta, das construções, do Mercado, da Oficina, dos seguidores, das masmorras e dos visitantes, cada uma com seus pontos, e uma última por ter todas. Todas aparecem com o que pedem e quanto falta: o troféu no alto da janela.
 - Cinco pessoas da vila falam os avisos, cada uma da sua parte (o Intendente, a Capataz, o Escrivão, o Mordomo e a Conselheira), e o ícone na tela mostra o rosto de quem fala. O Intendente ensina os primeiros passos e o Mordomo anuncia cada versão. Dá para desligar nos Ajustes ("Os personagens falam").
 - Os visitantes vêm mais vezes, mais ou menos a cada 20 a 45 minutos de jogo, e um /reload ou uma sessão curta não recomeça mais a espera; cada um pede e paga um pouco menos, e juntos continuam sendo um extra ao lado da Horta.
+- Mais fácil de ler e mais seguro: o botão grande do Celeiro guarda o que uma encomenda, a do dia ou a próxima obra pede (um cadeado marca) e a venda pode ser desfeita por alguns segundos; os textos apagados ficaram mais legíveis; os números usam ponto no milhar; o cabeçalho mostra quanto falta para o próximo nível da Vila; os seguidores mostram a qualidade por escrito, a masmorra diz quantas ameaças estão anuladas e a chance diz se é arriscada; a Oficina e a caravana dizem o que pedem e quanto você tem.
 
 ## 2.2.0
 The followers go to the dungeons of WoW Forever. Your village is carried over: nothing you have is lost.

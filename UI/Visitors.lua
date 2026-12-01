@@ -200,7 +200,7 @@ local function BuildVisitors(win)
             card.item.text:SetText(T("evWants", e.qty, Name(e.key), math.min(Have(e.key), e.qty), e.qty))
             card.reward:SetText(T("evReward", KH.Number(e.coins), KH.Number(e.xp)))
             can = Have(e.key) >= e.qty
-            card.button:SetLabel(can and T("deliver") or T("toGo", e.qty - Have(e.key)))
+            card.button:SetLabel(can and T("deliver") or T("toGoItem", e.qty - Have(e.key), Name(e.key)))
         elseif kind == "merchant" then
             local n = math.min(Have(e.key), e.left)
             card.desc:SetText(T("evDesc_merchant", e.left))

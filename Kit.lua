@@ -530,7 +530,7 @@ function Kit.Window(spec)
     win.frame = f
     win.height = height
 
-    Kit.Rounded(f, 14, C.bg[1], C.bg[2], C.bg[3], 0.95, 0.09)
+    Kit.Rounded(f, 14, C.bg[1], C.bg[2], C.bg[3], 1, 0.09)          -- opaque: the alert of the icon behind it does not show through
     local shadow = CreateFrame("Frame", nil, f)
     shadow:SetPoint("TOPLEFT", f, "TOPLEFT", -20, 20)
     shadow:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 20, -20)

@@ -247,12 +247,10 @@ end
 function UI:ShowLevel()
     local db = KH.db
     local lv = self.levelBox
-    lv.label:SetText(T("herbalism", db.level))
-    if db.level >= D.MAX_LEVEL then
-        lv.bar:Glide(KH.Farm:CapProgress())             -- at the cap the bar fills toward the next Black Lotus
-    else
-        lv.bar:Glide(db.xp / D.XPToNext(db.level))
-    end
+    local part = db.level >= D.MAX_LEVEL and KH.Farm:CapProgress() or db.xp / D.XPToNext(db.level)
+    -- the bar says its number too (UX, 01/12): how far the next level is, without the tooltip
+    Kit.Fit(lv.label, T("levelPct", db.level, math.floor(math.max(0, math.min(1, part)) * 100)), 96)
+    lv.bar:Glide(part)                                  -- at the cap the bar fills toward the next Black Lotus
     if self.levelSeen and db.level > self.levelSeen then
         local seed
         for _, p in ipairs(D.PLANTS) do

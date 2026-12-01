@@ -244,9 +244,7 @@ local function BuildBarn(win)
                     row.name:SetText(D.Name(row.id))
                     row.wanted:SetShown((wanted[row.id] or 0) > 0)
                 end
-                local kept = math.min(n, wanted[row.id] or 0)
-                row.info:SetText(WHITE .. "× " .. n .. "|r" .. (kept > 0 and ("  " .. T("keptN", kept)) or "") .. "   "
-                    .. T("worth", KH.Number(math.floor(sell * KH.Village:PayBonus()))))
+                row.info:SetText(WHITE .. "× " .. n .. "|r   " .. T("worth", KH.Number(math.floor(sell * KH.Village:PayBonus()))))
                 -- the name has what is left of the line before the numbers (the buttons take SELLER_W)
                 local infoW = Kit.TextWidth(row.info, row.info:GetText())
                 Kit.Fit(row.name, row.name:GetText(), math.max(40, LIST_W - 46 - SELLER_W - infoW - 14), 9)

@@ -227,6 +227,12 @@ end
 -- the building being built; then how to use the one being pointed at
 function UI:Summary(tip, how)
     tip:AddLine("Korum Homestead", 0.25, 0.85, 0.80)
+    -- what the number on the icon counts, in words (UX, 01/12)
+    local ready, deliverable = Waiting()
+    local back = KH.Inn:BackCount()
+    if ready + deliverable + back > 0 then
+        tip:AddLine(T("countTip", ready + deliverable + back, ready, deliverable, back), 1, 0.82, 0.30)
+    end
     local lines = self:AlertLines()
     for _, line in ipairs(lines) do tip:AddLine(line[1], 1, 1, 1) end
     if not KH.Daily:Done() then

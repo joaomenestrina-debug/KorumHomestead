@@ -13,7 +13,7 @@ local addonName, KH = ...
 _G.KorumHomestead = KH
 -- the version is the one of the .toc, so a release only changes it there
 local Meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or _G.GetAddOnMetadata
-KH.version = (Meta and Meta(addonName, "Version")) or "1.0.0"
+KH.version = (Meta and Meta(addonName, "Version")) or "dev"     -- the toc says it in the game; "dev" only off the game
 
 KH.defaults = {
     -- Starting coins and plot count are supplied by Balance.lua before ADDON_LOADED.

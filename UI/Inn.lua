@@ -34,6 +34,12 @@ local function QName(q, text) return Hex(QUALITY[q] or C.text) .. text .. "|r" e
 local function FName(fid) return T("fol_" .. fid) end
 local function Portrait(fid) return VDIR .. "follower" .. KH.Inn.Def(fid).portrait end
 local function Percent(x) return math.floor(x + 0.5) .. "%" end
+-- the quality in words beside the colour, for who does not tell the colours apart (WCAG 1.4.1, UX 01/12)
+local function QWord(q) return "|cffa8adb8" .. T("q_" .. q) .. "|r" end
+-- the chance in a word, beside its colour
+local function ChanceWord(x)
+    return T(x >= 100 and "chanceSure" or (x >= 60 and "chanceGood" or "chanceRisky"))
+end
 local function ChanceColor(x)
     if x >= 100 then return "|cff59d973" elseif x >= 60 then return "|cffffd24d" end
     return "|cffff7a6b"
@@ -132,7 +138,7 @@ local function FillFollower(row, fid)
     local f = In:Get(fid)
     row.fid = fid
     row.disc:SetTexture(Portrait(fid))
-    row.name:SetText(QName(f.quality, FName(fid)) .. "  |cffa8adb8" .. T("folLevel", f.level) .. "|r")
+    row.name:SetText(QName(f.quality, FName(fid)) .. "  " .. QWord(f.quality) .. "  |cffa8adb8" .. T("folLevel", f.level) .. "|r")
     row.state:SetText(StateText(fid))
     local need = KH.Balance.FollowerXPToNext(f.level)
     row.bar:Set(f.level >= KH.Balance.FOLLOWER.maxLevel and 1 or f.xp / need)
@@ -395,6 +401,8 @@ local function BuildInn(win)
         b:SetPoint("TOPRIGHT", -(4 - k) * 36, -56)
         run.threats[k] = b
     end
+    run.threatSum = Kit.Text(run, 10, C.textSoft, "RIGHT")
+    run.threatSum:SetPoint("TOPRIGHT", 0, -90)
     run.slots = {}
     for k = 1, 6 do
         local slot = CreateFrame("Button", nil, run)
@@ -430,12 +438,12 @@ local function BuildInn(win)
         r.disc:SetPoint("LEFT", 4, 0)
         r.name = Kit.Text(r, 11, C.text)
         r.name:SetPoint("LEFT", 38, 0)
-        r.name:SetWidth(110)
+        r.name:SetWidth(140)                            -- the name, the level and the quality in words
         r.name:SetWordWrap(false)
         r.gain = Kit.Text(r, 11, C.text, "RIGHT")
         r.gain:SetPoint("RIGHT", -10, 0)
         r.tag = Kit.Text(r, 10, C.accent)
-        r.tag:SetPoint("LEFT", 150, 0)
+        r.tag:SetPoint("LEFT", 184, 0)
         r.tag:SetWidth(170)
         r.tag:SetWordWrap(false)
         r:SetScript("OnClick", function()
@@ -1003,16 +1011,20 @@ local function BuildInn(win)
         local countered = {}
         for _, c in ipairs(counters) do countered[#countered + 1] = c[1] end
         local threats = Dg:Threats(id, opts)
+        local answered = 0
         for k, b in ipairs(run.threats) do
             local th = threats[k]
             if th then
                 local dim = false
                 for i, c in ipairs(countered) do if c == th then dim = true; table.remove(countered, i); break end end
+                if dim then answered = answered + 1 end
                 ShowThreat(b, th, dim)
             else
                 b:Hide()
             end
         end
+        -- how many are answered, in words beside the icons (not only the dim ones)
+        run.threatSum:SetText(#threats > 0 and T("thSummary", answered, #threats) or "")
         local narrow = d.size > 3                    -- a raid: six places of 104 instead of three of 150
         for k, slot in ipairs(run.slots) do
             slot:SetShown(k <= d.size)
@@ -1042,12 +1054,13 @@ local function BuildInn(win)
             r.fid = rec and rec.id
             if rec then
                 r.disc:SetTexture(Portrait(rec.id))
-                Kit.Fit(r.name, QName(In:Get(rec.id).quality, FName(rec.id)) .. " |cffa8adb8" .. In:Get(rec.id).level .. "|r", 110)
+                local q = In:Get(rec.id).quality
+                Kit.Fit(r.name, QName(q, FName(rec.id)) .. " |cffa8adb8" .. In:Get(rec.id).level .. " · " .. T("q_" .. q) .. "|r", 140, 8)
                 r:SetAlpha(rec.free and 1 or 0.45)
                 if not rec.free then
                     local state, left = In:State(rec.id)
                     if state == "home" and In:Working(rec.id) then
-                        Kit.Fit(r.tag, "|cff757a87" .. T("folWork", P.BuildingName(In:Working(rec.id))) .. "|r", 170)
+                        Kit.Fit(r.tag, "|cff757a87" .. T("folWork", P.BuildingName(In:Working(rec.id))) .. "|r", 150)
                     else
                         r.tag:SetText("|cff757a87" .. T(state == "hurt" and "runHurt" or (state == "back" and "runBack" or "runBusy"),
                             KH.Duration(left)) .. "|r")
@@ -1056,8 +1069,8 @@ local function BuildInn(win)
                 else
                     local names = {}
                     for i, th in ipairs(rec.counters) do names[i] = T("th_" .. th) end
-                    if rec.gain > 0 and #names > 0 then Kit.Fit(r.tag, T("runRec", table.concat(names, ", ")), 170)
-                    elseif rec.gain > 0 then Kit.Fit(r.tag, T("runRecPlain"), 170)
+                    if rec.gain > 0 and #names > 0 then Kit.Fit(r.tag, T("runRec", table.concat(names, ", ")), 150)
+                    elseif rec.gain > 0 then Kit.Fit(r.tag, T("runRecPlain"), 150)
                     else r.tag:SetText("") end
                     if rec.full then
                         -- the group is full: nobody else goes, so there is nothing to add
@@ -1076,7 +1089,8 @@ local function BuildInn(win)
         end
         local odds, bonus = Dg.Odds(total)
         run.chance:SetText(#party > 0 and (ChanceColor(odds) .. Percent(odds) .. "|r") or "|cff757a87—|r")
-        run.chanceLabel:SetText(bonus > 1 and T("runBonus", Percent((bonus - 1) * 100)) or T("runChance"))
+        run.chanceLabel:SetText(bonus > 1 and T("runBonus", Percent((bonus - 1) * 100))
+            or (#party > 0 and T("runChanceWord", ChanceWord(odds)) or T("runChance")))
         -- more parts than lines: the last line adds up the rest, so what is shown always sums to the chance
         local shown = parts
         if #parts > #run.parts then
@@ -1096,7 +1110,7 @@ local function BuildInn(win)
                 elseif p[1] == "gear" then what = T("partGear", FName(p[3]))
                 elseif p[1] == "veteran" then what = T("partVeteran", FName(p[3]))
                 elseif p[1] == "combo" then what = T("partCombo", T("cb_" .. p[3]))
-                elseif p[1] == "missing" then what = T("partMissing", p[3])
+                elseif p[1] == "missing" then what = p[3] == 1 and T("partMissingOne") or T("partMissing", p[3])
                 elseif p[1] == "more" then what = T("partMore", p[3])
                 else what = T("part_" .. p[1]) end
                 line:SetText(sign .. p[2] .. "|r  " .. what)

@@ -902,7 +902,7 @@ class Homestead(unittest.TestCase):
         self.lua.execute("NS.db.coins = 100; NS.db.tutorial.done = true")
         self.open()
         self.assertEqual(self.ev("NS.UI.coinText:GetText()"), "100")
-        self.assertEqual(self.ev("NS.UI.levelBox.label:GetText()"), "Village 1")
+        self.assertEqual(self.ev("NS.UI.levelBox.label:GetText()"), "Village 1 · 0%")
         self.press("NS.UI.screens.garden.tiles[1]")
         self.lua.execute("NS.UI.screens.garden:PlantFromMenu(NS.db.selected)")   # the seed menu: the chosen seed
         self.lua.execute("NS.Kit.Step(0.2)")
@@ -915,7 +915,7 @@ class Homestead(unittest.TestCase):
         self.lua.execute("NS.Kit.Step(1)")
         self.assertAlmostEqual(self.ev("NS.UI.levelBox.bar.value"), self.ev("NS.Data.Plant(2447).xp / NS.Data.XPToNext(1)"))
         self.lua.execute("NS.Farm:AddXP(NS.Data.XPToNext(1) - NS.db.xp + NS.Data.XPToNext(2)); NS.UI:Refresh(); NS.Kit.Step(5)")
-        self.assertEqual(self.ev("NS.UI.levelBox.label:GetText()"), "Village 3")
+        self.assertTrue(self.ev("NS.UI.levelBox.label:GetText()").startswith("Village 3 · "))
         self.assertIn(self.ev("NS.T('newSeed', 3, 'Earthroot')"), self.ev("NS.UI.msg"))     # the Steward may add his words
         self.assertEqual(self.ev("NS.UI.levelBox.bar.value"), 0)
         self.assertIn(self.ev("NS.T('newSeed', 3, 'Earthroot')"), self.ev("NS.UI.win.notice:GetText()"))

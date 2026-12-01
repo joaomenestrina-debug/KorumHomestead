@@ -92,7 +92,7 @@ local function PaintOrder(row, o, extraXP)
     if row.short then row.have:SetText("") end
     row.coins:SetText(T("orderCoins", KH.Number(math.floor(o.coins * KH.Village:PayBonus()))))
     row.xp:SetText(T("orderXP", o.xp + (extraXP or 0)))
-    row.deliver:SetLabel(can and T("deliver") or T("toGo", o.qty - have))
+    row.deliver:SetLabel(can and T("deliver") or T("toGo", o.qty - have))      -- the name of what it waits for is beside it
     row.deliver:SetStyle(can and "primary" or "quiet")
     row.deliver:SetEnabledState(can)
     row.outline:SetColor(can and C.accent[1] or 1, can and C.accent[2] or 1, can and C.accent[3] or 1, can and 0.5 or 0.06)

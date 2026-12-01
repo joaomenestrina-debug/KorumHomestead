@@ -154,7 +154,9 @@ local function BuildWorkshop(win)
                 elseif input then
                     local have = Wk.Stock(input[1])
                     local label = type(input[1]) == "string" and T("good_" .. input[1]) or D.Name(input[1])
-                    Kit.Fit(line, string.format("|cff%s%d|r/%d × %s", have >= input[2] and "59d973" or "ff6a5c", have, input[2], label), TW)
+                    -- "3 × Peacebloom · you have 8": what it takes first, then what there is, green or red (UX, 01/12)
+                    local color = have >= input[2] and "59d973" or "ff6a5c"
+                    Kit.Fit(line, T("recipeInput", input[2], label, "|cff" .. color .. have .. "|r"), TW)
                 else
                     line:SetText("")
                 end
