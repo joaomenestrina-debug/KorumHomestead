@@ -20,8 +20,8 @@ Kit.COLORS = {
     bg = {0.040, 0.052, 0.062},
     text = {0.96, 0.96, 0.98},
     textSoft = {0.66, 0.68, 0.72},
-    textMuted = {0.46, 0.48, 0.53},
-    textFaint = {0.30, 0.32, 0.36},
+    textMuted = {0.58, 0.60, 0.65},     -- 4.5:1 or more over the cards (WCAG 1.4.3): it says why something waits
+    textFaint = {0.42, 0.44, 0.48},     -- locked and decorative only
     gold = {1.00, 0.82, 0.30},
 }
 local C = Kit.COLORS
@@ -267,7 +267,7 @@ function Kit.Button(parent, width, height, text, onClick)
         local hover = btn.hover
         if not btn.enabledState then
             btn.pill:SetColor(1, 1, 1, 0.04)
-            Kit.Paint(btn.label, C.textFaint)
+            Kit.Paint(btn.label, C.textMuted)            -- off, but its reason ("3 missing") still reads
         elseif btn.style == "primary" then
             local c = hover and C.accentBright or C.accent
             btn.pill:SetColor(c[1], c[2], c[3], 1)

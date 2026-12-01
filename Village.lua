@@ -197,6 +197,100 @@ function V:SellGood(good, n)
     return coins
 end
 
+-- ----------------------------------------------------------------------------
+-- Selling a tab of the Barn keeps what is reserved, and can be undone for a few seconds (UX review, 01/12)
+-- ----------------------------------------------------------------------------
+-- how many of each thing an order, the order of the day or the next work of a building asks for
+function V:Reserved()
+    local db = KH.db
+    local keep = {}
+    local function Add(id, n) if id and n and n > 0 then keep[id] = math.max(keep[id] or 0, 0) + n end end
+    for _, o in pairs(db.orders or {}) do Add(o.plant or o.good, o.qty) end
+    if KH.Daily and KH.Daily.Order and db.daily and not db.daily.done then
+        local o = KH.Daily:Order()
+        if o then Add(o.plant or o.good, o.qty) end
+    end
+    local ore = 0
+    for _, id in ipairs(V.BUILDINGS) do
+        local nxt = self:Next(id)
+        if nxt and nxt.ore and nxt.ore > ore then ore = nxt.ore end
+    end
+    if ore > 0 then keep.ore = math.max(keep.ore or 0, ore) end
+    return keep
+end
+
+V.UNDO_SECONDS = 5
+
+-- what the large button of the Barn keeps: the reserve, except before the first sale ever (the first steps teach to sell)
+function V:Keep()
+    if (KH.db.stats.earned or 0) == 0 then return {} end
+    return self:Reserved()
+end
+
+-- sells what the tab holds beyond what is reserved; returns the coins and a receipt for UndoSale
+function V:SellTab(tab)
+    local db = KH.db
+    local keep = self:Keep()
+    local receipt = {at = KH.Now(), coins = 0, crops = {}, goods = {}}
+    if tab == "herbs" then
+        for _, p in ipairs(KH.Data.PLANTS) do
+            local id = p[1]
+            local n = (db.crops[id] or 0) - (keep[id] or 0)
+            if n > 0 then
+                local coins = KH.Farm:Sell(id, n)
+                if coins > 0 then receipt.crops[id] = n; receipt.coins = receipt.coins + coins end
+            end
+        end
+    end
+    for _, good in ipairs(V.GOOD_ORDER) do
+        if V.BarnTab(good) == tab then
+            local n = self:Good(good) - (keep[good] or 0)
+            if n > 0 then
+                local coins = self:SellGood(good, n)
+                if coins > 0 then receipt.goods[good] = n; receipt.coins = receipt.coins + coins end
+            end
+        end
+    end
+    return receipt.coins, receipt
+end
+
+-- what the tab would sell now, and how many things the reserve keeps there
+function V:TabSale(tab)
+    local db = KH.db
+    local keep = self:Keep()
+    local worth, kept = 0, 0
+    if tab == "herbs" then
+        for _, p in ipairs(KH.Data.PLANTS) do
+            local id, have = p[1], db.crops[p[1]] or 0
+            local n = math.max(0, have - (keep[id] or 0))
+            kept = kept + (have - n)
+            worth = worth + math.floor(n * KH.Data.Plant(id).sell * self:PayBonus())
+        end
+    end
+    for _, good in ipairs(V.GOOD_ORDER) do
+        if V.BarnTab(good) == tab and self:GoodSell(good) > 0 then
+            local have = self:Good(good)
+            local n = math.max(0, have - (keep[good] or 0))
+            kept = kept + (have - n)
+            worth = worth + math.floor(n * self:GoodSell(good) * self:PayBonus())
+        end
+    end
+    return worth, kept
+end
+
+-- gives back what a sale took and takes its coins, while the receipt is fresh and the coins are still there
+function V:UndoSale(receipt)
+    local db = KH.db
+    if not receipt or receipt.undone or KH.Now() - receipt.at > V.UNDO_SECONDS then return false, "late" end
+    if db.coins < receipt.coins then return false, "coins" end
+    receipt.undone = true
+    db.coins = db.coins - receipt.coins
+    db.stats.earned = math.max(0, db.stats.earned - receipt.coins)
+    for id, n in pairs(receipt.crops) do db.crops[id] = (db.crops[id] or 0) + n end
+    for good, n in pairs(receipt.goods) do db.goods[good] = self:Good(good) + n end
+    return true
+end
+
 function V:Update()
     local db = KH.db
     self:Produce()

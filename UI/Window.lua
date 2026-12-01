@@ -218,8 +218,8 @@ end
 -- the coins of the header: whole up to 999,999; then short (1.24M, 98.76M, 1.20B), the whole number in the tooltip
 local function Short(n)
     if n < 1000000 then return KH.Number(n) end
-    if n < 1000000000 then return string.format("%.2fM", math.floor(n / 10000) / 100) end
-    return string.format("%.2fB", math.floor(n / 10000000) / 100)
+    if n < 1000000000 then return KH.Decimal("%.2fM", math.floor(n / 10000) / 100) end
+    return KH.Decimal("%.2fB", math.floor(n / 10000000) / 100)
 end
 UI.ShortCoins = Short
 

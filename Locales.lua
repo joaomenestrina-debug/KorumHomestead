@@ -45,7 +45,9 @@ L.enUS = {
     barnEmptyH = "The barn is empty", barnEmpty = "Harvest a plot and the herbs come here.",
     goGarden = "Go to the garden",
     sell1 = "Sell 1", sellN = "Sell %d", sellAll = "Sell all", sellEverything = "Sell everything · %s coins", worth = "%s each",
-    onOrder = "on order", barnLegend = "an order or a work asks for it: keep it",
+    onOrder = "on order", barnLegend = "reserved: an order or a work needs it; the large button keeps it",
+    barnAllKept = "All reserved for orders", keptN = "%d reserved", soldUndo = "Sold for %s coins. You can undo it for a few seconds.",
+    undoN = "Undo (%d)", saleUndone = "Sale undone: everything is back in the Barn.", saleUndoLate = "Too late to undo that sale.", why_late = "Too late to undo that sale.",
     stats = "Harvested %d · delivered %d orders · earned %s coins",
     soldFor = "Sold for %s coins.",
     -- orders
@@ -589,7 +591,7 @@ L.enUS = {
     space_alchemy = "Potions", space_cooking = "Meals", space_smithing = "Smithing", space_gear = "Equipment",
     short_barnFull = "Barn full",
     news7_19 = "Every Barn tab has its own capacity: potions, meals, smithing, equipment, and dungeon and raid finds. When a tab is full, crafting for that trade stops. Dungeon, raid, and visitor rewards still come in.",
-    barnTab_herbs = "Herbs", barnTab_raw = "Resources", sellTab = "Sell these · %s coins", barnTabNone = "Nothing here",
+    barnTab_herbs = "Herbs", barnTab_raw = "Resources", sellTab = "Sell unreserved · %s coins", barnTabNone = "Nothing here",
     barnTabEmpty = "Nothing of this kind in the Barn now.",
     news7_17 = "The Barn has tabs for herbs, resources (ore, fish, rare finds, and Raid Core), and each Workshop trade's goods. The large button sells the open tab.",
     arrOk = "Welcome!", folNew = "new", innLodged = "Lodging: %d", backCalls = "< Visitors",
@@ -652,7 +654,9 @@ L.ptBR = {
     barnEmptyH = "O celeiro está vazio", barnEmpty = "Colha um canteiro e as ervas vêm para cá.",
     goGarden = "Ir para o jardim",
     sell1 = "Vender 1", sellN = "Vender %d", sellAll = "Vender tudo", sellEverything = "Vender tudo · %s moedas", worth = "%s cada",
-    onOrder = "encomendada", barnLegend = "necessário para encomenda ou obra: guarde",
+    onOrder = "encomendada", barnLegend = "reservado: uma encomenda ou obra precisa; o botão grande não vende",
+    barnAllKept = "Tudo reservado para encomendas", keptN = "%d reservado(s)", soldUndo = "Vendido por %s moedas. Dá para desfazer por alguns segundos.",
+    undoN = "Desfazer (%d)", saleUndone = "Venda desfeita: tudo voltou ao Celeiro.", saleUndoLate = "Tarde demais para desfazer essa venda.", why_late = "Tarde demais para desfazer essa venda.",
     stats = "Colhido %d · %d encomendas entregues · ganho %s moedas",
     soldFor = "Vendido por %s moedas.",
     ordersReadyOne = "1 encomenda pronta para entregar", ordersReadyMany = "%d encomendas prontas para entregar",
@@ -1191,7 +1195,7 @@ L.ptBR = {
     space_alchemy = "Poções", space_cooking = "Refeições", space_smithing = "Ferraria", space_gear = "Equipamento",
     short_barnFull = "Celeiro cheio",
     news7_19 = "Cada aba do Celeiro tem seu próprio limite: poções, refeições, ferraria, equipamento e achados de masmorras e raides. Quando uma aba enche, a produção daquele ofício para. Recompensas de masmorras, raides e visitantes continuam chegando.",
-    barnTab_herbs = "Ervas", barnTab_raw = "Recursos", sellTab = "Vender estes · %s moedas", barnTabNone = "Nada aqui",
+    barnTab_herbs = "Ervas", barnTab_raw = "Recursos", sellTab = "Vender sem reserva · %s moedas", barnTabNone = "Nada aqui",
     barnTabEmpty = "Nada deste tipo no Celeiro agora.",
     news7_17 = "O Celeiro tem abas para ervas, recursos (minério, peixe, achados raros e Núcleo de Raide) e os produtos de cada ofício da Oficina. O botão grande vende a aba aberta.",
     arrOk = "Boas-vindas!", folNew = "novo", innLodged = "Alojamento: %d", backCalls = "< Visitantes",
@@ -1247,9 +1251,16 @@ function KH.Duration(seconds)
     return m > 0 and string.format("%dh %dm", h, m) or (h .. "h")
 end
 
--- 12345 -> "12,345"
+-- 12345 -> "12,345" in English, "12.345" in Portuguese (there the comma is the decimal mark)
 function KH.Number(n)
     local s = tostring(math.floor(tonumber(n) or 0))
-    local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-    return (out:gsub("^,", ""))
+    local sep = KH.Lang() == "ptBR" and "." or ","
+    local out = s:reverse():gsub("(%d%d%d)", "%1" .. sep):reverse()
+    return (out:gsub("^%" .. sep, ""))
+end
+
+-- a decimal number in the language of the player: 1.24 / 1,24
+function KH.Decimal(fmt, x)
+    local s = string.format(fmt, x)
+    return KH.Lang() == "ptBR" and (s:gsub("%.", ",")) or s
 end

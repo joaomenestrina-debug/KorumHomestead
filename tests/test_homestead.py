@@ -360,8 +360,9 @@ class Homestead(unittest.TestCase):
         self.press(ore + ".sell1")
         self.assertEqual(self.ev("NS.db.coins"), coins + self.ev("NS.Village:GoodSell('ore')"))
         self.assertEqual(self.ev("NS.UI.barnTab"), "raw")                    # from the Mine: the tab of the raw things
-        self.press(barn + ".action")                                           # the big button sells the tab
-        self.assertEqual(self.ev("NS.Village:Good('ore')"), 0)
+        keep = min(self.ev("NS.Village:Good('ore')"), self.ev("NS.Village:Reserved().ore or 0"))  # the ore of the next work stays
+        self.press(barn + ".action")                                           # the big button sells the rest of the tab
+        self.assertEqual(self.ev("NS.Village:Good('ore')"), keep)
 
     def test_the_barn_shows_one_kind_per_tab(self):
         self.lua.execute("NS.db.crops[2447] = 5; NS.db.goods.ore = 7; NS.db.goods.heal = 2; NS.db.goods.stew = 3; "
@@ -589,6 +590,8 @@ class Homestead(unittest.TestCase):
         self.assertEqual(self.ev("NS.T('no such key')"), "no such key")
         self.assertEqual(self.ev("NS.Duration(5400)"), "1h 30m")
         self.assertEqual(self.ev("NS.Duration(45)"), "45s")
+        self.assertEqual(self.ev("NS.Number(1234567)"), "1.234.567")            # the point groups thousands in Portuguese
+        self.lua.execute("NS.db.lang = 'enUS'")
         self.assertEqual(self.ev("NS.Number(1234567)"), "1,234,567")
 
     def test_every_text_exists_in_both_languages(self):
@@ -657,13 +660,15 @@ class Homestead(unittest.TestCase):
         coins = self.ev("NS.db.coins")
         self.press("NS.UI.screens.barn.rows[1].sell1")
         self.assertEqual(self.ev("NS.db.coins"), coins + 4)
-        self.press("NS.UI.screens.barn.action")                      # sell everything
-        self.assertEqual(self.ev("NS.db.coins"), coins + 12)
-        self.assertIsNone(self.ev("NS.db.crops[2447]"))
+        keep = min(2, self.ev("NS.Village:Reserved()[2447] or 0"))
+        self.press("NS.UI.screens.barn.action")                      # sell everything an order does not need
+        self.assertEqual(self.ev("NS.db.coins"), coins + 4 + 4 * (2 - keep))
+        self.assertEqual(self.ev("NS.db.crops[2447]") or 0, keep)
         self.open("orders")
         self.lua.execute("""
             NS.db.orders[1].plant, NS.db.orders[2].plant, NS.db.orders[3].plant = 2447, 765, 2447
             NS.db.crops[765] = NS.db.orders[2].qty
+            NS.db.crops[2447] = nil                                 -- what the large button kept for an order
             NS.UI:Refresh()
         """)
         self.assertEqual(self.ev("NS.UI.screens.orders.rows[1].deliver.label:GetText()"),
@@ -888,8 +893,8 @@ class Homestead(unittest.TestCase):
         self.assertEqual(self.ev(barn + ".head:GetText()"), f"{2 * self.ev('#NS.Data.PLANTS')} herbs in the barn")
         self.assertTrue(self.ev(barn + ".rows[2].wanted:IsShown()"))           # the dot: an order asks for it
         self.assertFalse(self.ev(barn + ".rows[1].wanted:IsShown()"))
-        self.assertEqual(self.ev(barn + ".legend:GetText()"), "an order or a work asks for it: keep it")
-        self.assertIn("Sell these", self.ev(barn + ".action.label:GetText()"))
+        self.assertEqual(self.ev(barn + ".legend:GetText()"), "reserved: an order or a work needs it; the large button keeps it")
+        self.assertIn("Sell unreserved", self.ev(barn + ".action.label:GetText()"))
         # the rows that show fit in the window; the rest is reached by scrolling
         self.assertLessEqual(98 + self.ev(barn + ".bfit") * self.ev(barn + ".rows[1]:GetHeight()") + 40, self.ev("NS.UI.win.contentHeight"))
 

@@ -88,8 +88,8 @@ local function BuildBarn(win)
     s.tabs:SetPoint("TOPLEFT", 0, -58)
     -- the legend of the dot a row may have (owner, 22/11): instead of words beside each name
     s.legendDot = s.frame:CreateTexture(nil, "ARTWORK")
-    s.legendDot:SetTexture(Kit.Icon("dot"))
-    s.legendDot:SetSize(8, 8)
+    s.legendDot:SetTexture(Kit.Icon("lock"))                 -- a lock, not the dot the Garden uses for "the Market asks"
+    s.legendDot:SetSize(10, 10)
     s.legendDot:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
     s.legend = Kit.Text(s.frame, 10, C.textSoft, "RIGHT")
     s.legend:SetPoint("TOPRIGHT", 0, -94)
@@ -110,8 +110,8 @@ local function BuildBarn(win)
         row.name = Kit.Text(row, 13, C.text)
         row.name:SetPoint("LEFT", 46, 0)
         row.wanted = row:CreateTexture(nil, "OVERLAY")       -- the dot: an order or a work asks for it (the legend)
-        row.wanted:SetTexture(Kit.Icon("dot"))
-        row.wanted:SetSize(8, 8)
+        row.wanted:SetTexture(Kit.Icon("lock"))
+        row.wanted:SetSize(10, 10)
         row.wanted:SetPoint("RIGHT", row.name, "LEFT", -6, 0)
         row.wanted:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
         row.sellAll = Kit.Button(row, 96, 24, "", function()
@@ -136,8 +136,8 @@ local function BuildBarn(win)
         row.name = Kit.Text(row, 13, C.text)
         row.name:SetPoint("LEFT", 46, 0)
         row.wanted = row:CreateTexture(nil, "OVERLAY")       -- the dot: an order or a work asks for it (the legend)
-        row.wanted:SetTexture(Kit.Icon("dot"))
-        row.wanted:SetSize(8, 8)
+        row.wanted:SetTexture(Kit.Icon("lock"))
+        row.wanted:SetSize(10, 10)
         row.wanted:SetPoint("RIGHT", row.name, "LEFT", -6, 0)
         row.wanted:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
         row.sellAll = Kit.Button(row, 96, 24, "", function()
@@ -161,16 +161,23 @@ local function BuildBarn(win)
     -- the one button: sell everything; with an empty barn it shows the way back to the garden
     s.action = Kit.Button(s.frame, 260, 36, "", function() s:Action() end)
     s.action:SetPoint("BOTTOMRIGHT", 0, 0)
+    s.undo = Kit.Button(s.frame, 130, 36, "", function()
+        local ok = KH.Village:UndoSale(UI.barnReceipt)
+        UI.barnReceipt = nil
+        Notice(ok and T("saleUndone") or T("saleUndoLate"))
+        UI:Refresh()
+    end)
+    s.undo:SetPoint("RIGHT", s.action, "LEFT", -10, 0)
 
     -- the button sells what the open tab shows; with an empty barn it shows the way back to the garden
+    -- what is reserved (an order, the order of the day, the next work) stays; the sale can be undone for 5 s (UX, 01/12)
     function s:Action()
         if self.total > 0 then
-            local coins = 0
-            if UI.barnTab == "herbs" then coins = KH.Farm:SellAll() end
-            for _, good in ipairs(KH.Village.GOOD_ORDER) do
-                if KH.Village.BarnTab(good) == UI.barnTab then coins = coins + KH.Village:SellGood(good) end
+            local coins, receipt = KH.Village:SellTab(UI.barnTab)
+            if coins > 0 then
+                UI.barnReceipt = receipt
+                Notice(T("soldUndo", KH.Number(coins)))
             end
-            if coins > 0 then Notice(T("soldFor", KH.Number(coins))) end
             UI:Refresh()
         else
             UI:Show("garden")
@@ -179,8 +186,7 @@ local function BuildBarn(win)
 
     function s:Refresh()
         local db = KH.db
-        local wanted = {}
-        for i = 1, D.ORDER_SLOTS do local o = db.orders[i]; if o then wanted[o.plant or o.good] = true end end
+        local wanted = KH.Village:Reserved()
         local shown, total, worth = 0, 0, 0
         local function Have(row)
             if row.good then return KH.Village:Good(row.id) end
@@ -232,13 +238,15 @@ local function BuildBarn(win)
                 if row.good then
                     row.icon:SetTexture(GoodTex(row.id))
                     row.name:SetText(T("good_" .. row.id))
-                    row.wanted:SetShown(wanted[row.id] or row.id == "ore")
+                    row.wanted:SetShown((wanted[row.id] or 0) > 0)
                 else
                     SetIcon(row.icon, row.id)
                     row.name:SetText(D.Name(row.id))
-                    row.wanted:SetShown(wanted[row.id] and true or false)
+                    row.wanted:SetShown((wanted[row.id] or 0) > 0)
                 end
-                row.info:SetText(WHITE .. "× " .. n .. "|r   " .. T("worth", KH.Number(math.floor(sell * KH.Village:PayBonus()))))
+                local kept = math.min(n, wanted[row.id] or 0)
+                row.info:SetText(WHITE .. "× " .. n .. "|r" .. (kept > 0 and ("  " .. T("keptN", kept)) or "") .. "   "
+                    .. T("worth", KH.Number(math.floor(sell * KH.Village:PayBonus()))))
                 -- the name has what is left of the line before the numbers (the buttons take SELLER_W)
                 local infoW = Kit.TextWidth(row.info, row.info:GetText())
                 Kit.Fit(row.name, row.name:GetText(), math.max(40, LIST_W - 46 - SELLER_W - infoW - 14), 9)
@@ -266,9 +274,10 @@ local function BuildBarn(win)
         if total > 0 then
             self.head:SetText(herbs == total and (total == 1 and T("barnHeadOne") or T("barnHead", total)) or T("barnHeadMixed", total))
             self.sub:SetText(T("barnSub", KH.Number(worth)))
-            self.action:SetLabel(here > 0 and T("sellTab", KH.Number(tabWorth)) or T("barnTabNone"))
-            self.action:SetStyle(here > 0 and "primary" or "quiet")
-            self.action:SetEnabledState(here > 0)
+            local sale = KH.Village:TabSale(UI.barnTab)
+            self.action:SetLabel(here == 0 and T("barnTabNone") or (sale > 0 and T("sellTab", KH.Number(sale)) or T("barnAllKept")))
+            self.action:SetStyle(sale > 0 and "primary" or "quiet")
+            self.action:SetEnabledState(sale > 0)
         else
             self.action:SetEnabledState(true)
             self.head:SetText(T("barnEmptyH"))
@@ -288,7 +297,14 @@ local function BuildBarn(win)
                 parts[#parts + 1] = color .. T("storedGood", T("space_" .. space), have, cap) .. (color ~= "" and "|r" or "")
             end
         end
-        Kit.Fit(self.fill, table.concat(parts, "  ·  "), W - 280)
+        local r = UI.barnReceipt
+        local fresh = r and not r.undone and KH.Now() - r.at <= KH.Village.UNDO_SECONDS
+        local textW = W - (fresh and 420 or 280)                          -- the undo button takes room beside the action
+        Kit.Fit(self.fill, table.concat(parts, "  ·  "), textW)
+        self.stats:SetWidth(textW)
+        if r and not fresh then UI.barnReceipt = nil end
+        self.undo:SetShown(fresh and true or false)
+        if fresh then self.undo:SetLabel(T("undoN", KH.Village.UNDO_SECONDS - math.floor(KH.Now() - r.at))) end
         self.stats:SetText(T("stats", db.stats.harvested, db.stats.delivered, KH.Number(db.stats.earned)))
     end
     return s
