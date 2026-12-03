@@ -50,6 +50,7 @@ GitHub Actions runs the tests on every pull request. A red run is not done.
 - **Commits and pull requests are signed as Korum** (the creator's name). Commit as the repository's configured user
   (`Korum`); never add `Co-Authored-By` lines or mention Codex, Claude or any AI in commit messages, pull request titles
   or descriptions, comments or changelogs.
+- **The game folder always has the newest development copy** (the owner's rule, 03/12). The installer (`Addons WOW/ferramentas/instalar.py`) records the commit it installed and refuses a copy that does not contain it. If it says "NÃO instalado", do not use `--force`: install from the branch that has everything, or merge first.
 - **Never create or push git tags.** A tag publishes a file on CurseForge; releases are tagged by Claude only.
 - Do not change the version in `KorumHomestead.toc`, `CHANGELOG.md`, `.pkgmeta`, `LICENSE` or anything in `Media/`
   unless the brief says so.
