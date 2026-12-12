@@ -21,6 +21,7 @@ Farm.lua
 Daily.lua
 Festivals.lua
 Village.lua
+Decor.lua
 Works.lua
 Journal.lua
 Dungeons.lua

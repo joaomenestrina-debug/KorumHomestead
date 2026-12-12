@@ -105,19 +105,19 @@ S5 confirmadas (22/11); cinco personagens no lugar de um prefeito (22/11); masmo
 | 5 | `masmorras.md` igual ao jogo (trabalho, Celeiro, lembrete, conquistas) | Claude | — | a fazer |
 | 6 | Importar ícones e retratos; retrato de quem fala no cartão das conquistas e no lembrete | Claude | 2 | ✅ feito em 22/11 (retratos dos outros quatro: quando falarem num cartão) |
 | 7 | Momentos novos dos personagens (grupo que falhou, seguidor ferido, falta de moedas, volta depois de muito tempo) | Claude + Codex | 1 | a fazer |
-| 8 | **Amizade** entre seguidores (laço 1–3 com 5/15/30 idas, +2% por nível, combo +50% por nível, Diário, melhores amigos na ficha) | Claude | — | aprovada |
-| 9 | **Missão pessoal** etapa 1 (nível 10: ida ao lugar de origem, história, traço pessoal) | Claude + Codex (histórias) | — | aprovada |
+| 8 | **Amizade** entre seguidores (laço 1–3 com 5/15/30 idas, +2% por nível, combo +50% por nível, Diário, melhores amigos na ficha) | Claude | — | ✅ feito em 12/12 (`Followers.lua`) |
+| 9 | **Missão pessoal** etapa 1 (nível 10: ida ao lugar de origem, história, traço pessoal) | Claude + Codex (histórias) | — | ✅ feito em 12/12; falta o Codex revisar as 18 histórias |
 | 10 | Missão pessoal etapas 2 e 3 (nível 20: peça com nome; nível 30: Título) | Claude + Codex | 9 | aprovada |
-| 11 | Conquistas da amizade e da missão pessoal | Claude | 8, 9 | a fazer |
+| 11 | Conquistas da amizade e da missão pessoal | Claude | 8, 9 | ✅ feito em 12/12 (cinco novas, 60 no total) |
 | 12 | Datas das festas pelo calendário do jogo (`C_Calendar`) | Claude | — | a fazer |
 | 13 | Teste do T3.0 (`/kh debug`, `/kh eventos`) e ajuste da §12 de `masmorras.md` | Dono, depois Claude | — | a fazer |
-| 14 | Teste de economia com tudo ligado, antes da Release | Claude | — | a fazer |
+| 14 | Teste de economia com tudo ligado, antes da Release | Claude | — | ✅ 12/12, com `ferramentas/robo.py`; repetir antes da Release |
 | 15 | Herbário (coleção das ervas colhidas, com conquistas) | Claude | — | ideia aprovada no plano |
-| 16 | Decorações no mapa (arte A9) | Codex, depois Claude | — | a pedir |
+| 16 | Decorações no mapa (arte A9) | Codex, depois Claude | — | código pronto em 12/12, escondido no zip; arte pedida em [`tarefas/A9.md`](tarefas/A9.md) |
 | 17 | Seguidores andando na vila, perto de onde trabalham (arte A10) | Codex, depois Claude | — | a pedir |
 | 18 | Mais de uma vaga de trabalho por construção nos níveis altos | Claude | teste do dono | a decidir |
 | 19 | `instalar.py` volta para a pasta principal; pasta principal na `main` | Claude | Release 2.2.0 | a fazer |
 | 20 | Social na guilda ("Lendário encontrado!", ver a vila dos outros) | Claude | testar mensagens de addon no Forever | depois |
 | 21 | Atributos do personagem, temporadas, mais festas, som e animação | Claude | — | depois |
-| 22 | **Balanço:** masmorras como maior fonte de XP, Oficina como maior fonte de ouro ([`economia.md`](economia.md) §7) | Claude | — | aprovado em 26/11 para a alpha3 |
+| 22 | **Balanço:** masmorras como maior fonte de XP, Oficina como maior fonte de ouro ([`economia.md`](economia.md) §7) | Claude | — | ✅ 12/12, no formato do [plano](plano-balanceamento.md) |
 | sempre | Conteúdo novo do Forever (masmorras, chamados, seguidores) quando aparecer no Wowhead | Claude | o jogo | contínuo |

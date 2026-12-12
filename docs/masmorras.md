@@ -532,3 +532,20 @@ Depois da 2.3: coleção (os troféus entram nela), decorações, os quatro atri
 6. **Chances de drop** e garantia de 40 masmorras.
 7. **As masmorras novas do Forever** só entram no jogo quando suas ameaças forem confirmadas no jogo.
 8. **Aventura e Diário** (seções 12 e 13), pedidos em 18/11.
+
+## 19. A vida dos seguidores (12/12)
+
+Código em `Followers.lua`; números em `B.BONDS`, `B.QUEST`, `B.QUESTS` e `B.TRAINING`.
+
+- **Amizade.** Cada ida juntos (vitória ou não, masmorra, chamado ou missão) conta para cada par. Níveis com 5, 15 e 30 idas.
+  No grupo, cada seguidor ajuda com **um** amigo: contam os pares mais fortes, ninguém em dois pares, +2% de chance por nível
+  (no máximo +6% num grupo de 3 e +18% na raide). O combo entre dois amigos vale +50% por nível; a viagem mais curta para em
+  50%. Um save antigo começa com as idas que o Diário ainda guarda (até 60).
+- **Missão pessoal, etapa 1.** Abre no nível 10, pela ficha: um grupo de até 3, com quem tem a missão, vai ao lugar dela por
+  2 h (nível 10, duas ameaças). O sucesso conta a história (`qs_<id>`), que fica na ficha, e dá um traço. A falha pode ser
+  repetida. Não conta como masmorra nas conquistas. Os seis da vila ganharam um lugar: Mira, a Cidade Afogada; Tobin, o Salão
+  dos Thanes; Elda, o Sítio de Escavação; Garrick, as Ruínas de Lordaeron; Sela, Krol'dok; Bram, a Prisão de Alcaz.
+- **Treino.** Um seguidor do Alojamento por vez, 4 h, por 1 hora da renda da Horta. Dá o XP de duas masmorras do nível dele, até
+  5 níveis abaixo do melhor da vila. Quem trabalha precisa sair do trabalho antes.
+- **Livro.** Mostra as 22 masmorras com o que falta em cada uma (a primeira ida e o troféu). Um clique na masmorra, ou num
+  combo, abre um grupo pronto.

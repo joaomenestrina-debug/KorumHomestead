@@ -128,3 +128,28 @@ O robô está em `ferramentas/robo.py`, e `ferramentas/robo_resumo.py` compara a
 | Maior intervalo sem construção nova | 10 a 11 dias | 15 dias |
 | Oficina nas moedas (Vila 30–44 / 45–59 / 60) | 43 / 49 / 42% | 59 / 51 / 39% |
 | Masmorras no XP (Vila 30–44 / 45–59 / 60) | 39 / 39 / 43% | 60 / 50 / 48% |
+
+### Novidades (12/12)
+
+| # | Estado | O que difere da §3 |
+|---|---|---|
+| N1 Amizade | ✅ no código | no grupo, cada um ajuda com um amigo só; sem isso, a raide ganharia até +90% |
+| N2 Treino | ✅ no código | preço: 1 hora da renda da Horta por treino |
+| N3 Obras | código pronto, **escondido no zip** até a arte A9 | aparece só na cópia de desenvolvimento, com ícones do jogo no lugar dos desenhos |
+| N4 Missão pessoal, etapa 1 | ✅ no código | 18 histórias em inglês e português, a revisar pelo Codex |
+| N5 Livro | ✅ no código | o combo abre por um clique na linha dele, e não em cada masmorra |
+
+### Medição final, com tudo ligado (3 partidas de 150 dias por perfil, 0 erros de Lua)
+
+| Meta da §5 | Ativo | Casual | |
+|---|---|---|---|
+| Oficina até o dia 25, Estalagem até o dia 40 (casual) | 6,6 / 13,4 | 23,5 / 35,7 | ✅ |
+| No máximo 17 dias sem construção nova | 10 | 15,4 | ✅ |
+| Vila 60 não antes do dia 40 / 60 | 43,7 | 66,8 | ✅ |
+| Masmorras a maior fonte de XP desde a Vila 30 | 37 / 39 / 44% | 71 / 64 / 49% | ✅ |
+| Oficina a maior fonte de moedas desde a Vila 45 | 50 / 40% | **31** / 46% | ativo ✅; no casual, entre as Vilas 45 e 59, as masmorras dão 34% |
+| Obras consomem pelo menos 30 dias de moedas | 39 a 46 dias | 37 a 44 dias | ✅ |
+
+A fatia de cada fonte entre as Vilas 45 e 59 varia muito de uma partida para outra (são 7 dias de jogo): em 6 partidas do
+ativo sem as Obras, a Oficina liderou nas 6. O treino não mudou o total de seguidores no nível 30 em 150 dias: o robô já
+trocava os quartos todo dia. Ele serve para quem não faz essa troca.

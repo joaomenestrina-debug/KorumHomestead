@@ -53,6 +53,7 @@ def spell_icons():
     names = h.lua.eval("""(function() local out = {}
         for _, icon in pairs(NS.Balance.THREATS) do out[#out + 1] = icon end
         for _, a in pairs(NS.Balance.ABILITIES) do out[#out + 1] = a.icon end
+        for _, d in ipairs(NS.Balance.DECOR.list) do if not d.art then out[#out + 1] = d.icon end end
         out[#out + 1] = NS.Balance.DUNGEON.meritIcon
         out[#out + 1] = NS.Balance.DUNGEON.epicIcon
         return table.concat(out, ",") end)()""")

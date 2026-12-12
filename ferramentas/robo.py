@@ -120,6 +120,14 @@ function TURN(last)
         end
         if not best or not did(Dg:Send(best, bestParty)) then break end
     end
+    if KH.Decor then                                            -- the decorations: the cheapest one, with every building done
+        for _, d in ipairs(KH.Decor.LIST) do
+            if not V:Affordable() and not db.work and db.level >= 60 and not KH.Decor:Has(d.id) then
+                if did((with("decor", function() return KH.Decor:Buy(d.id) end))) then STATS.decor = KH.Decor:Count(); STATS.decorAt = NOW - STARTED end
+                break
+            end
+        end
+    end
     local rec = V:Recommend()
     if rec and (V:CanUpgrade(rec)) then did(V:Upgrade(rec))
     elseif not db.work then local any = V:Affordable() if any then did(V:Upgrade(any)) end end

@@ -90,6 +90,10 @@ gantt
 
 ## 4. As próximas semanas
 
+> **Desde 11/12 vale o cronograma do [plano de balanceamento](plano-balanceamento.md) (§4).** Em 12/12, B1–B11 e N1–N5 já estão
+> no ramo `claude/masmorras`: T7.1, T7.2, T7.3, T7.11, T8.1 e o código do T9.3 estão feitos. As tabelas abaixo ficam como
+> registro.
+
 ### Semana 1 (seg 23/11 a dom 29/11) → `v2.3.0-alpha1`
 
 | ID | Tarefa | Quem | Data | Entrega / aceite |

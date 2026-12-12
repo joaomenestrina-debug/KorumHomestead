@@ -331,6 +331,9 @@ def extras(out):
     scene("treino-teto", "inn", low + "NS.Inn:Get('aldric').level = 25; NS.UI.innFollower = 'aldric'")
     scene("treino-ranking", "inn", low + "NS.Inn:Train('shalendra'); NS.UI.innTab = 'ranking'")
     scene("livro-metade", "inn", life + "NS.db.dungeons.done = {ragefire = 1, thanes = 2, onyxia = 1}; NS.db.dungeons.trophies = {ragefire = 1}; NS.UI.innTab = 'book'")
+    scene("decoracoes-ricas", "hall", "NS.UI.hallDecor = true; NS.Decor:Buy('flowers')")
+    scene("decoracoes-pobres", "hall", "NS.UI.hallDecor = true; NS.db.coins = 5")
+    scene("decoracoes-mapa", "village", "NS.db.coins = 1e12; for _, d in ipairs(NS.Decor.LIST) do assert(NS.Decor:Buy(d.id)) end")
     # the reminder of a flight or a queue: nothing waiting, and the longest lines (a call, the Barn, the orders)
     busy = (full + "; NS.db.buildings.inn = 7; local e = NS.Events:Spawn('call'); e.def.call, e.def.place = 'recon', 'excavation'; "
             "NS.Events:Spawn('merchant')")

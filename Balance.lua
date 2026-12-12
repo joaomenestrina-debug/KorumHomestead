@@ -519,6 +519,21 @@ B.QUESTS = {
     shalendra = {place = "blackmaw", trait = {"likes", "ruins"}},
 }
 
+-- The decorations of the map (Decor.lua): `hours` of the Garden at the highest level; x, y = where its feet stand on the map
+-- (664 x 332) and size; `art` = its drawing arrived (A9), `icon` stands in for it until then
+B.DECOR = {list = {
+    {id = "flowers", hours = 12, x = 180, y = 112, size = 44, icon = "inv_misc_flower_02"},
+    {id = "lamp", hours = 24, x = 173, y = 226, size = 48, icon = "inv_misc_lantern_01"},
+    {id = "bench", hours = 36, x = 180, y = 278, size = 44, icon = "inv_crate_02"},
+    {id = "well", hours = 48, x = 488, y = 122, size = 52, icon = "inv_drink_milk_02"},
+    {id = "banner", hours = 72, x = 334, y = 214, size = 48, icon = "inv_bannerpvp_02"},
+    {id = "statue", hours = 96, x = 400, y = 80, size = 56, icon = "inv_misc_statue_02"},
+    {id = "fountain", hours = 120, x = 488, y = 276, size = 56, icon = "spell_frost_summonwaterelemental"},
+    {id = "oak", hours = 144, x = 640, y = 222, size = 60, icon = "spell_nature_strengthofearthtotem02"},
+    {id = "windmill", hours = 168, x = 590, y = 84, size = 68, icon = "inv_misc_gear_01"},
+    {id = "clock", hours = 240, x = 160, y = 66, size = 64, icon = "inv_misc_pocketwatch_01"},
+}}
+
 -- Training at the Inn (plan of 11/12): one follower of the Lodging at a time, for `hours`, up to `below` levels under the
 -- best of the village. It gives what `runs` dungeons of its own level would and costs `cost` hours of the Garden.
 B.TRAINING = {hours = 4, below = 5, runs = 2, cost = 1}

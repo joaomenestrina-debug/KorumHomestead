@@ -44,6 +44,22 @@ local function BuildVillage(win)
         s.decor[#s.decor + 1] = {festival = festival, name = name, tex = tex}
     end
 
+    -- the decorations the player bought (Decor.lua): a drawing on the grass, or a small game icon until its art arrives
+    s.decorations = {}
+    for _, d in ipairs(KH.Decor.LIST) do
+        local f = CreateFrame("Frame", nil, map)
+        local size = d.art and d.size or 26
+        f:SetSize(size, size)
+        f:SetPoint("TOPLEFT", map, "TOPLEFT", d.x * scale - size / 2, -(d.y * scale - size * (d.art and 0.844 or 1)))
+        if not d.art then f.surface, f.outline = Kit.Rounded(f, 6, 0.03, 0.05, 0.06, 0.78, 0.3) end
+        f.art = f:CreateTexture(nil, "ARTWORK")
+        f.art:SetPoint("CENTER", 0, 0)
+        f.art:SetSize(d.art and size or 20, d.art and size or 20)
+        f.art:SetTexture(d.art and (VDIR .. "deco_" .. d.id) or ("Interface\\Icons\\" .. d.icon))
+        f:Hide()
+        s.decorations[d.id] = f
+    end
+
     s.spots = {}
     for _, id in ipairs(V.BUILDINGS) do
         local b = CreateFrame("Button", nil, map)
@@ -190,6 +206,7 @@ local function BuildVillage(win)
             self.map.art:SetTexture(VDIR .. (festival == "winter" and "map_winter" or "map"))
             for _, d in ipairs(self.decor) do d.tex:SetShown(d.festival == festival) end
         end
+        for id, f in pairs(self.decorations) do f:SetShown(KH.Decor:Ready() and KH.Decor:Has(id)) end
         local visitors = #KH.Events:Open()
         self.cart:SetShown(visitors > 0)
         self.cart.badge:SetText(tostring(visitors))

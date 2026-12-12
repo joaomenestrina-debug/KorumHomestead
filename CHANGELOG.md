@@ -5,12 +5,20 @@
 - New balance: dungeons give four times the Village XP, crafting and the item orders pay much more, and herb orders pay a little less. Orders already open keep their price.
 - Onyxia's Lair asks for 40 fish for each follower, so a full group fits in the Barn, and each victory that brings no Legendary makes the next one more likely to.
 - The harvest achievement "The Endless Harvest" asks for 50,000 herbs instead of 100,000.
+- Friendship: followers that go out together become friends at 5, 15 and 30 runs. Friends give more chance and make their combos stronger. Runs the Journal still remembers already count.
+- Personal missions: from level 10, each follower has something to settle in a place of its own. The mission tells its story and gives it a new trait.
+- Training: a follower that waits in the Lodging can train for 4 hours, for coins, up to 5 levels under your best one.
+- The Book shows what is left in each dungeon (a first run, its trophy). A click on a dungeon or on a combo opens a group for it.
 
 ### Em português
 - A Oficina abre com a Sede 3 (Vila 12) e a Estalagem com a Sede 4 (Vila 20), antes do que era.
 - Novo balanço: as masmorras dão quatro vezes mais XP da Vila, a fabricação e as encomendas de itens pagam bem mais, e as encomendas de ervas pagam um pouco menos. Encomendas já abertas mantêm o preço.
 - O Covil da Onyxia pede 40 peixes por seguidor, então o grupo cheio cabe no Celeiro, e cada vitória sem um Lendário aumenta a chance na próxima.
 - A conquista de colheita "A Colheita Sem Fim" pede 50.000 ervas em vez de 100.000.
+- Amizade: seguidores que saem juntos viram amigos com 5, 15 e 30 idas. A amizade dá mais chance e deixa os combos deles mais fortes. As idas que o Diário ainda lembra já contam.
+- Missão pessoal: a partir do nível 10, cada seguidor tem algo para resolver num lugar que é dele. A missão conta a história e dá um traço novo.
+- Treino: um seguidor que espera no Alojamento pode treinar por 4 horas, por moedas, até 5 níveis abaixo do seu melhor.
+- O Livro mostra o que falta em cada masmorra (a primeira ida, o troféu). Um clique numa masmorra ou num combo abre um grupo para ela.
 
 ## 2.3.0-alpha1
 - The followers list shows the weapon and the armor each one wears, beside the abilities.

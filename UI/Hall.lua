@@ -140,6 +140,38 @@ local function BuildHall(win)
     local s = Screen(win, "hall")
     local W = s.width
     s.rows = {}
+    -- the decorations of the map (Decor.lua): a second page of the Hall, opened by the button at the top
+    s.decorB = Kit.Button(s.frame, 128, 28, "", function() UI.hallDecor = not UI.hallDecor; UI:Refresh() end)
+    s.decorB:SetPoint("TOPRIGHT", -42, -2)
+    s.head:SetWidth(W - 70 - 180)
+    s.head:SetWordWrap(false)
+    s.decor = {}
+    for i, d in ipairs(KH.Decor.LIST) do
+        local row = CreateFrame("Frame", nil, s.frame)
+        row.id = d.id
+        row:SetSize(W / 2 - 5, 72)
+        row:SetPoint("TOPLEFT", ((i - 1) % 2) * (W / 2 + 5), -66 - math.floor((i - 1) / 2) * 79)
+        row.surface, row.outline = Kit.Rounded(row, 12, 1, 1, 1, 0.045, 0.06)
+        row.art = row:CreateTexture(nil, "ARTWORK")
+        row.art:SetSize(d.art and 56 or 36, d.art and 56 or 36)
+        row.art:SetPoint("CENTER", row, "LEFT", 36, 0)
+        row.art:SetTexture(d.art and (VDIR .. "deco_" .. d.id) or ("Interface\\Icons\\" .. d.icon))
+        row.name = Kit.Text(row, 12, C.text)
+        row.name:SetPoint("TOPLEFT", 72, -10)
+        row.name:SetWidth(W / 2 - 84)
+        row.name:SetWordWrap(false)
+        row.state = Kit.Text(row, 10, C.textSoft)
+        row.state:SetPoint("TOPLEFT", 72, -42)
+        row.state:SetWidth(104)
+        row.state:SetWordWrap(false)
+        row.button = Kit.Button(row, 138, 26, "", function()
+            local ok, why = KH.Decor:Buy(row.id)
+            Notice(ok and T("decorDone", T("deco_" .. row.id)) or Reason(why))
+            UI:Refresh()
+        end)
+        row.button:SetPoint("BOTTOMRIGHT", -8, 8)
+        s.decor[i] = row
+    end
     for i, id in ipairs(V.BUILDINGS) do
         local row = CreateFrame("Frame", nil, s.frame)
         row.id = id
@@ -173,7 +205,33 @@ local function BuildHall(win)
         s.rows[i] = row
     end
 
+    local function RefreshDecor()
+        local n, total = KH.Decor:Count()
+        s.head:SetText(T("decorH"))
+        s.sub:SetText(T("decorS", n, total))
+        for _, row in ipairs(s.decor) do
+            local has = KH.Decor:Has(row.id)
+            local ok = KH.Decor:CanBuy(row.id)
+            Kit.Fit(row.name, T("deco_" .. row.id), W / 2 - 84)
+            row.art:SetAlpha(has and 1 or 0.5)
+            Kit.Fit(row.state, has and ("|cff59d973" .. T("decorHas") .. "|r") or T("costCoins", KH.Number(KH.Decor:Cost(row.id))), 104)
+            row.button:SetShown(not has)
+            if not has then
+                row.button:SetLabel(ok and T("decorBuy") or T("decorShort"))
+                row.button:SetStyle(ok and "primary" or "quiet")
+                row.button:SetEnabledState(ok)
+            end
+        end
+    end
+
     function s:Refresh()
+        local ready = KH.Decor:Ready()
+        local decor = ready and UI.hallDecor
+        self.decorB:SetShown(ready)
+        self.decorB:SetLabel(T(decor and "decorBack" or "decorH"))
+        for _, row in ipairs(self.rows) do row:SetShown(not decor) end
+        for _, row in ipairs(self.decor) do row:SetShown(decor and true or false) end
+        if decor then RefreshDecor(); return end
         local db = KH.db
         local work, left, progress = V:Work()
         if work then

@@ -488,6 +488,11 @@ L.enUS = {
     bookDungeons = "Dungeons (%d of %d)", bookOf = "%d of %d", bookRan = "A group has been here.", bookNotRan = "No group has been here yet.",
     bookTrophyGot = "Trophy: %s", bookTrophyLeft = "The trophy is still there.", bookTrophyNone = "It has no trophy yet.", bookNoCombo = "Nobody free in the rooms forms that combo now.",
     news9_8 = "The Book shows what is left in each dungeon (a first run, its trophy). A click on a dungeon or on a combo opens a group for it.",
+    -- the decorations of the map (Decor.lua)
+    decorH = "Decorations", decorS = "%d of %d on the map. They only change how the village looks.", decorBack = "< Buildings", decorHas = "On the map", decorBuy = "Put it on the map",
+    decorDone = "On the map now: %s.", decorShort = "Not enough coins", costCoins = "%s coins",
+    deco_flowers = "Flower bed", deco_lamp = "Lamp post", deco_bench = "Garden bench", deco_well = "Stone well", deco_banner = "Village banner",
+    deco_statue = "Harvest statue", deco_fountain = "Fountain", deco_oak = "Old oak", deco_windmill = "Windmill", deco_clock = "Clock tower",
     achCat_village = "Village",
     achCat_garden = "Garden",
     achCat_buildings = "Buildings",
@@ -1138,6 +1143,11 @@ L.ptBR = {
     bookDungeons = "Masmorras (%d de %d)", bookOf = "%d de %d", bookRan = "Um grupo já foi até lá.", bookNotRan = "Nenhum grupo foi até lá ainda.",
     bookTrophyGot = "Troféu: %s", bookTrophyLeft = "O troféu ainda está lá.", bookTrophyNone = "Ainda não tem troféu.", bookNoCombo = "Ninguém livre nos quartos forma esse combo agora.",
     news9_8 = "O Livro mostra o que falta em cada masmorra (a primeira ida, o troféu). Um clique numa masmorra ou num combo abre um grupo para ela.",
+    -- as decorações do mapa (Decor.lua)
+    decorH = "Decorações", decorS = "%d de %d no mapa. Elas só mudam a aparência da vila.", decorBack = "< Construções", decorHas = "No mapa", decorBuy = "Pôr no mapa",
+    decorDone = "Agora no mapa: %s.", decorShort = "Faltam moedas", costCoins = "%s moedas",
+    deco_flowers = "Canteiro de flores", deco_lamp = "Poste de luz", deco_bench = "Banco de jardim", deco_well = "Poço de pedra", deco_banner = "Estandarte da vila",
+    deco_statue = "Estátua da Colheita", deco_fountain = "Chafariz", deco_oak = "Carvalho antigo", deco_windmill = "Moinho de vento", deco_clock = "Torre do relógio",
     achCat_village = "Vila",
     achCat_garden = "Horta",
     achCat_buildings = "Construções",
