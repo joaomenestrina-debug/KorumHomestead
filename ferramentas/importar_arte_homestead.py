@@ -19,6 +19,7 @@ OUT = ROOT / "Media" / "Village"
 LOGO = ROOT / "Media" / "logo.tga"
 
 BUILDINGS = ["hall", "garden", "barn", "market", "mine", "pond", "workshop", "inn"]
+DECOR = ["flowers", "lamp", "bench", "well", "banner", "statue", "fountain", "oak", "windmill", "clock"]
 # the goods (ore, fish, potions, meals, tools) use the icons of items of the game, not drawings
 NAMES = (["map", "works", "lot", "logo"]
          + [f"{b}{t}" for b in BUILDINGS for t in (1, 2, 3)] + [f"follower{i}" for i in range(1, 19)]
@@ -28,7 +29,9 @@ NAMES = (["map", "works", "lot", "logo"]
          + ["map_winter", "winter_tree", "snowman", "gifts"]
          # the achievements, one icon per category, and the five characters who speak (arte_v7, A11)
          + [f"ach_{c}" for c in ("village", "garden", "buildings", "market", "workshop", "followers", "dungeons", "visitors", "final")]
-         + ["steward", "foreman", "clerk", "butler", "advisor"])
+         + ["steward", "foreman", "clerk", "butler", "advisor"]
+         # the decorations the player buys for the map (arte_v8, A9)
+         + [f"deco_{d}" for d in DECOR])
 KEEP_WHOLE = {"map", "map_winter", "works"}
 # the logo shows at 24-44 px: the 32 px pixel drawing reads there, the detailed high-resolution one turns to mush
 OLD_GRID = {"logo": "arte_v3"}
@@ -36,6 +39,7 @@ OLD_GRID = {"logo": "arte_v3"}
 SIZE = {"map": 1024, "map_winter": 1024, "logo": 64, "visitor_merchant": 128, "visitor_caravan": 128, "visitor_messenger": 128,
         **{f"follower{i}": 128 for i in range(1, 19)},
         **{f"ach_{c}": 64 for c in ("village", "garden", "buildings", "market", "workshop", "followers", "dungeons", "visitors", "final")},
+        **{f"deco_{d}": 128 for d in DECOR},
         **{who: 128 for who in ("steward", "foreman", "clerk", "butler", "advisor")}}           # one piece by nature: nothing is a stray pixel there
 
 
@@ -76,6 +80,23 @@ def clean(img):
                 px[x, y] = (0, 0, 0, 0)
             removed += n
     return removed
+
+
+def defringe(img, depth=14):
+    """The oak came with a light grey edge around it, left from the background it was cut from: it is eaten from the outside."""
+    w, h = img.size
+    px = img.load()
+    edge = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] < 16]
+    for _ in range(depth):
+        new = []
+        for x, y in edge:
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= nx < w and 0 <= ny < h:
+                    r, g, b, a = px[nx, ny]
+                    if a >= 16 and min(r, g, b) > 85 and max(r, g, b) - min(r, g, b) < 45:
+                        px[nx, ny] = (0, 0, 0, 0)
+                        new.append((nx, ny))
+        edge = new
 
 
 def unmatte(img):
@@ -119,6 +140,8 @@ def main():
             # the high-resolution drawing: no grid and no cleaning, only made to the size it shows at in the game
             done += 1
             art = Image.open(hd).convert("RGBA")
+            if name == "deco_oak":
+                defringe(art)
             # The game does not smooth a texture drawn much smaller than it is (no mipmaps for addon images): it skips
             # pixels, and a big drawing shown small sparkles with noise. So each drawing is made here, with a good filter,
             # close to the size it shows at (at most ~2.5x of it): the 24 px logo from 64, the 42-64 px portraits from

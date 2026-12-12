@@ -520,18 +520,18 @@ B.QUESTS = {
 }
 
 -- The decorations of the map (Decor.lua): `hours` of the Garden at the highest level; x, y = where its feet stand on the map
--- (664 x 332) and size; `art` = its drawing arrived (A9), `icon` stands in for it until then
+-- (664 x 332) and size; `art` = its drawing is in Media/Village (A9); a new piece may use a game `icon` until its drawing arrives
 B.DECOR = {list = {
-    {id = "flowers", hours = 12, x = 180, y = 112, size = 44, icon = "inv_misc_flower_02"},
-    {id = "lamp", hours = 24, x = 173, y = 226, size = 48, icon = "inv_misc_lantern_01"},
-    {id = "bench", hours = 36, x = 180, y = 278, size = 44, icon = "inv_crate_02"},
-    {id = "well", hours = 48, x = 488, y = 122, size = 52, icon = "inv_drink_milk_02"},
-    {id = "banner", hours = 72, x = 334, y = 214, size = 48, icon = "inv_bannerpvp_02"},
-    {id = "statue", hours = 96, x = 400, y = 80, size = 56, icon = "inv_misc_statue_02"},
-    {id = "fountain", hours = 120, x = 488, y = 276, size = 56, icon = "spell_frost_summonwaterelemental"},
-    {id = "oak", hours = 144, x = 640, y = 222, size = 60, icon = "spell_nature_strengthofearthtotem02"},
-    {id = "windmill", hours = 168, x = 590, y = 84, size = 68, icon = "inv_misc_gear_01"},
-    {id = "clock", hours = 240, x = 160, y = 66, size = 64, icon = "inv_misc_pocketwatch_01"},
+    {id = "flowers", hours = 12, x = 180, y = 112, size = 44, art = true},
+    {id = "lamp", hours = 24, x = 173, y = 226, size = 48, art = true},
+    {id = "bench", hours = 36, x = 180, y = 278, size = 44, art = true},
+    {id = "well", hours = 48, x = 488, y = 122, size = 52, art = true},
+    {id = "banner", hours = 72, x = 334, y = 214, size = 48, art = true},
+    {id = "statue", hours = 96, x = 352, y = 92, size = 56, art = true},
+    {id = "fountain", hours = 120, x = 488, y = 276, size = 56, art = true},
+    {id = "oak", hours = 144, x = 632, y = 132, size = 60, art = true},
+    {id = "windmill", hours = 168, x = 540, y = 74, size = 68, art = true},
+    {id = "clock", hours = 240, x = 160, y = 66, size = 64, art = true},
 }}
 
 -- Training at the Inn (plan of 11/12): one follower of the Lodging at a time, for `hours`, up to `below` levels under the

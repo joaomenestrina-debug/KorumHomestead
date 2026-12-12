@@ -5,20 +5,22 @@
 - New balance: dungeons give four times the Village XP, crafting and the item orders pay much more, and herb orders pay a little less. Orders already open keep their price.
 - Onyxia's Lair asks for 40 fish for each follower, so a full group fits in the Barn, and each victory that brings no Legendary makes the next one more likely to.
 - The harvest achievement "The Endless Harvest" asks for 50,000 herbs instead of 100,000.
-- Friendship: followers that go out together become friends at 5, 15 and 30 runs. Friends give more chance and make their combos stronger. Runs the Journal still remembers already count.
-- Personal missions: from level 10, each follower has something to settle in a place of its own. The mission tells its story and gives it a new trait.
+- Followers who go out together become friends after 5, 15 and 30 runs. Friends improve the group's chance and strengthen their combos. Runs already recorded in the Journal count.
+- From level 10, every follower can take a personal mission in a place tied to their story. Completing it reveals more of that story and grants a new trait.
 - Training: a follower that waits in the Lodging can train for 4 hours, for coins, up to 5 levels under your best one.
-- The Book shows what is left in each dungeon (a first run, its trophy). A click on a dungeon or on a combo opens a group for it.
+- The Book tracks each dungeon's first run and trophy. Select a dungeon or a combo to set up a group.
+- Decorations: ten pieces for the village map, from a flower bed to a clock tower. Buy them with coins at the Hall, in any order; they only change how the village looks.
 
 ### Em português
 - A Oficina abre com a Sede 3 (Vila 12) e a Estalagem com a Sede 4 (Vila 20), antes do que era.
 - Novo balanço: as masmorras dão quatro vezes mais XP da Vila, a fabricação e as encomendas de itens pagam bem mais, e as encomendas de ervas pagam um pouco menos. Encomendas já abertas mantêm o preço.
 - O Covil da Onyxia pede 40 peixes por seguidor, então o grupo cheio cabe no Celeiro, e cada vitória sem um Lendário aumenta a chance na próxima.
 - A conquista de colheita "A Colheita Sem Fim" pede 50.000 ervas em vez de 100.000.
-- Amizade: seguidores que saem juntos viram amigos com 5, 15 e 30 idas. A amizade dá mais chance e deixa os combos deles mais fortes. As idas que o Diário ainda lembra já contam.
-- Missão pessoal: a partir do nível 10, cada seguidor tem algo para resolver num lugar que é dele. A missão conta a história e dá um traço novo.
+- Seguidores que saem juntos viram amigos após 5, 15 e 30 masmorras. Amigos aumentam a chance do grupo e fortalecem seus combos. As idas já registradas no Diário também contam.
+- A partir do nível 10, cada seguidor pode fazer uma missão pessoal num lugar ligado à sua história. A missão revela mais dela e concede um traço novo.
 - Treino: um seguidor que espera no Alojamento pode treinar por 4 horas, por moedas, até 5 níveis abaixo do seu melhor.
-- O Livro mostra o que falta em cada masmorra (a primeira ida, o troféu). Um clique numa masmorra ou num combo abre um grupo para ela.
+- O Livro acompanha a primeira ida e os troféus de cada masmorra. Selecione uma masmorra ou um combo para montar o grupo.
+- Decorações: dez peças para o mapa da vila, do canteiro de flores à torre do relógio. Compre com moedas na Sede, em qualquer ordem; elas só mudam a aparência da vila.
 
 ## 2.3.0-alpha1
 - The followers list shows the weapon and the armor each one wears, beside the abilities.

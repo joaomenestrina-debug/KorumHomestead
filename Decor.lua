@@ -5,8 +5,8 @@
     a number of hours of what the Garden earns at the highest Village level (B.DECOR), so it is something for the coins of
     a village that has every building, and the price never moves.
 
-    A piece uses its drawing (Media/Village/deco_<id>, art A9) when `art` is true; until it arrives it stands as a small
-    icon of the game, only in the development copy: the players see the decorations when every drawing is in.
+    A piece uses its drawing (Media/Village/deco_<id>, art A9) when `art` is true. A new piece without one needs an `icon`
+    of the game, and hides the whole screen from the players (not from the development copy) until its drawing is in.
 
         Decor.LIST                  B.DECOR.list
         Decor:Ready()               may the player see them?

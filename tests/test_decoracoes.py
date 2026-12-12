@@ -38,9 +38,14 @@ class Decorations(unittest.TestCase):
 
     def test_players_see_them_only_when_every_drawing_is_in(self):
         self.lua.execute("NS.decorForce = false")
-        self.assertFalse(self.ev("NS.Decor:Ready()"))
-        self.lua.execute("for _, d in ipairs(NS.Decor.LIST) do d.art = true end")
         self.assertTrue(self.ev("NS.Decor:Ready()"))
+        self.lua.execute("NS.Decor.LIST[3].art = nil")
+        self.assertFalse(self.ev("NS.Decor:Ready()"))
+
+    def test_every_drawing_is_in_the_addon(self):
+        media = pathlib.Path(__file__).resolve().parent.parent / "Media" / "Village"
+        for i in range(1, 11):
+            self.assertTrue((media / f"deco_{self.ev(f'NS.Decor.LIST[{i}].id')}.tga").is_file())
 
 
 if __name__ == "__main__":

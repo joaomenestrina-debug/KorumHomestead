@@ -135,7 +135,7 @@ O robô está em `ferramentas/robo.py`, e `ferramentas/robo_resumo.py` compara a
 |---|---|---|
 | N1 Amizade | ✅ no código | no grupo, cada um ajuda com um amigo só; sem isso, a raide ganharia até +90% |
 | N2 Treino | ✅ no código | preço: 1 hora da renda da Horta por treino |
-| N3 Obras | código pronto, **escondido no zip** até a arte A9 | aparece só na cópia de desenvolvimento, com ícones do jogo no lugar dos desenhos |
+| N3 Obras | ✅ no código, com a arte A9 | chegou antes do previsto (03/01) e entra já na alpha2; o carvalho, a estátua e o moinho mudaram de lugar |
 | N4 Missão pessoal, etapa 1 | ✅ no código | 18 histórias em inglês e português, a revisar pelo Codex |
 | N5 Livro | ✅ no código | o combo abre por um clique na linha dele, e não em cada masmorra |
 
