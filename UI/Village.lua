@@ -56,6 +56,13 @@ local function BuildVillage(win)
         f.art:SetPoint("CENTER", 0, 0)
         f.art:SetSize(d.art and size or 20, d.art and size or 20)
         f.art:SetTexture(d.art and (VDIR .. "deco_" .. d.id) or ("Interface\\Icons\\" .. d.icon))
+        -- its patch of earth, joined to the road: drawn on the map itself, under every building and festival piece
+        if d.ground then
+            f.ground = map:CreateTexture(nil, "BORDER")
+            f.ground:SetSize(80 * scale, 80 * scale)
+            f.ground:SetPoint("TOPLEFT", map, "TOPLEFT", (d.x - 40) * scale, -(d.y - 40) * scale)
+            f.ground:Hide()
+        end
         f:Hide()
         s.decorations[d.id] = f
     end
@@ -206,7 +213,15 @@ local function BuildVillage(win)
             self.map.art:SetTexture(VDIR .. (festival == "winter" and "map_winter" or "map"))
             for _, d in ipairs(self.decor) do d.tex:SetShown(d.festival == festival) end
         end
-        for id, f in pairs(self.decorations) do f:SetShown(KH.Decor:Ready() and KH.Decor:Has(id)) end
+        local ready = KH.Decor:Ready()
+        for id, f in pairs(self.decorations) do
+            local shown = ready and KH.Decor:Has(id)
+            f:SetShown(shown)
+            if f.ground then
+                f.ground:SetTexture(VDIR .. "deco_" .. id .. (KH.Festivals:Active("winter") and "_ground_winter" or "_ground"))
+                f.ground:SetShown(shown)
+            end
+        end
         local visitors = #KH.Events:Open()
         self.cart:SetShown(visitors > 0)
         self.cart.badge:SetText(tostring(visitors))

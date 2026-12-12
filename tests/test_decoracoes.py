@@ -45,7 +45,11 @@ class Decorations(unittest.TestCase):
     def test_every_drawing_is_in_the_addon(self):
         media = pathlib.Path(__file__).resolve().parent.parent / "Media" / "Village"
         for i in range(1, 11):
-            self.assertTrue((media / f"deco_{self.ev(f'NS.Decor.LIST[{i}].id')}.tga").is_file())
+            name = self.ev(f"NS.Decor.LIST[{i}].id")
+            self.assertTrue((media / f"deco_{name}.tga").is_file())
+            if self.ev(f"NS.Decor.LIST[{i}].ground"):            # its patch of earth, for the grass and for the snow
+                self.assertTrue((media / f"deco_{name}_ground.tga").is_file())
+                self.assertTrue((media / f"deco_{name}_ground_winter.tga").is_file())
 
 
 if __name__ == "__main__":

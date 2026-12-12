@@ -127,7 +127,7 @@ O addon está na **raiz**; a ordem de carga é a do `KorumHomestead.toc` (os tes
 | `News.lua` | as entradas da tela Novidades (`KH.NEWS`), `db.newsSeen`; `UI/News.lua` é a tela e a abertura ao logar |
 | `Balance.lua` | **todos os números do jogo** (ervas, encomendas, construções, produtos, receitas, Estalagem, início): ajuste de equilíbrio é aqui |
 | `Followers.lua` | amizade, missão pessoal e treino dos seguidores |
-| `Decor.lua` | as decorações do mapa; dez peças compradas na Sede (`B.DECOR`) |
+| `Decor.lua` | as decorações do mapa; dez peças compradas na Sede (`B.DECOR`); o chão de terra de cada uma vem de `ferramentas/chao_das_decoracoes.py` (rodar de novo se uma peça mudar de lugar). Peça nova no mapa sempre ligada à estrada ou a um lote, nunca solta na grama |
 | `Data.lua` | as ervas (tabela vem do `Balance.lua`), nome e ícone vindos do jogo |
 | `Farm.lua` | plantar, colher, vender ervas, encomendas do Mercado |
 | `Daily.lua` | encomenda do dia e sequência (`db.daily`, prêmios em `B.DAILY`) |
