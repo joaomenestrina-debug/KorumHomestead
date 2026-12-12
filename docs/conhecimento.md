@@ -50,7 +50,7 @@ Tudo corre pelo relógio, mesmo com o jogo fechado. Addon independente, Lua 5.1,
 | **Aventura** | chefe do personagem inspira seguidores; raide dá Insígnia Épica; zona visitada chama mais; lembrete pequeno no voo e na fila | `masmorras.md` §12 |
 | **Conquistas** | 55 em 9 categorias, todas visíveis com o que pedem e quanto falta; pontos; cartão ao conseguir; Mestre do Homestead pede todas | `Achievements.lua` |
 | **Personagens** | 5 vozes comentam os avisos (Intendente, Capataz, Escrivão, Mordomo, Conselheira), com retratos e falas EN/ptBR variadas; o Intendente ensina os primeiros passos; o Mordomo anuncia cada versão nas Novidades; desligável | [`personagens.md`](personagens.md) |
-| **Resto** | Novidades, "Enquanto você esteve fora", Guia, Ajustes, ícone na tela com aviso, botão do minimapa, zoom 60–150%, Véu de Inverno, ptBR/EN | — |
+| **Resto** | Novidades, "Enquanto você esteve fora", Guia, Ajustes, ícone na tela com aviso, botão do minimapa, zoom 60–150%, Véu de Inverno, ptBR/EN; arte-fonte das dez decorações A9 em revisão do dono | — |
 
 ## 4. Regras de texto
 
@@ -106,14 +106,14 @@ S5 confirmadas (22/11); cinco personagens no lugar de um prefeito (22/11); masmo
 | 6 | Importar ícones e retratos; retrato de quem fala no cartão das conquistas e no lembrete | Claude | 2 | ✅ feito em 22/11 (retratos dos outros quatro: quando falarem num cartão) |
 | 7 | Momentos novos dos personagens (grupo que falhou, seguidor ferido, falta de moedas, volta depois de muito tempo) | Claude + Codex | 1 | a fazer |
 | 8 | **Amizade** entre seguidores (laço 1–3 com 5/15/30 idas, +2% por nível, combo +50% por nível, Diário, melhores amigos na ficha) | Claude | — | ✅ feito em 12/12 (`Followers.lua`) |
-| 9 | **Missão pessoal** etapa 1 (nível 10: ida ao lugar de origem, história, traço pessoal) | Claude + Codex (histórias) | — | ✅ feito em 12/12; falta o Codex revisar as 18 histórias |
+| 9 | **Missão pessoal** etapa 1 (nível 10: ida ao lugar de origem, história, traço pessoal) | Claude + Codex (histórias) | — | ✅ feito em 12/12; 18 histórias revisadas em EN/ptBR no ramo `codex/A9-decorations` |
 | 10 | Missão pessoal etapas 2 e 3 (nível 20: peça com nome; nível 30: Título) | Claude + Codex | 9 | aprovada |
 | 11 | Conquistas da amizade e da missão pessoal | Claude | 8, 9 | ✅ feito em 12/12 (cinco novas, 60 no total) |
 | 12 | Datas das festas pelo calendário do jogo (`C_Calendar`) | Claude | — | a fazer |
 | 13 | Teste do T3.0 (`/kh debug`, `/kh eventos`) e ajuste da §12 de `masmorras.md` | Dono, depois Claude | — | a fazer |
 | 14 | Teste de economia com tudo ligado, antes da Release | Claude | — | ✅ 12/12, com `ferramentas/robo.py`; repetir antes da Release |
 | 15 | Herbário (coleção das ervas colhidas, com conquistas) | Claude | — | ideia aprovada no plano |
-| 16 | Decorações no mapa (arte A9) | Codex, depois Claude | — | código pronto em 12/12, escondido no zip; arte pedida em [`tarefas/A9.md`](tarefas/A9.md) |
+| 16 | Decorações no mapa (arte A9) | Codex, depois Claude | — | dez artes-fonte em `arquivo/arte_v8/` e prévias no ramo `codex/A9-decorations`; aguardam aprovação do dono e importação por Claude |
 | 17 | Seguidores andando na vila, perto de onde trabalham (arte A10) | Codex, depois Claude | — | a pedir |
 | 18 | Mais de uma vaga de trabalho por construção nos níveis altos | Claude | teste do dono | a decidir |
 | 19 | `instalar.py` volta para a pasta principal; pasta principal na `main` | Claude | Release 2.2.0 | a fazer |
