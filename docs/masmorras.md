@@ -44,7 +44,7 @@ A mecânica segue o gênero das missões de seguidores; a tela, os nomes, as hab
 
 ## 2. Quando abre
 
-- A Estalagem continua abrindo com a **Sede 5** (Vila 30). As masmorras são a camada de meio e fim de jogo da vila.
+- A Estalagem abre com a **Sede 4** (Vila 20; era a Sede 5 até 12/12, ver `plano-balanceamento.md`). As masmorras são a camada de meio e fim de jogo da vila.
 - Cada nível da Estalagem é um **quarto** (1 a 7). Quem está num quarto dá o bônus em casa e pode sair em masmorra ou
   chamado. Os outros seguidores esperam no **Alojamento** (até 20 no total) e trocam de lugar com quem está num quarto a
   qualquer momento, se os dois estiverem em casa. Assim um rol maior dá **escolha**, não mais renda.
@@ -523,7 +523,7 @@ Depois da 2.3: coleção (os troféus entram nela), decorações, os quatro atri
 
 ## 18. Decisões do dono (aprovadas em 18/11, como propostas)
 
-1. **Estalagem na Vila 30.** Hoje ela abre com a Sede 5. Manter (as masmorras são a camada de meio e fim de jogo) ou
+1. **Estalagem na Vila 30** (desde 12/12, na Vila 20, com a Sede 4). Na época ela abria com a Sede 5. Manter (as masmorras são a camada de meio e fim de jogo) ou
    abrir mais cedo? **Mantida na Vila 30.**
 2. **Nível máximo 30 dos seguidores** e as metas de ritmo da seção 3.1.
 3. **Raides semanais** (7 dias contados de quando foi feita).

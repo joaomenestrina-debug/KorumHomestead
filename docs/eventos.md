@@ -114,3 +114,8 @@ jogo, quando o jogador já passou dele. Testes: `tests/test_events.py` (`Economy
 | 60 | 16% | 19% |
 
 (em % do que a Horta rende por hora; 2000 eventos sorteados por nível.)
+
+**Revisão de 12/12.** Com a Oficina pagando mais, uma única unidade de um item já passava do limite. Agora o acréscimo de
+**cada unidade** também para em 20 minutos de Horta (o preço é *até* o dobro), a caravana inverte a troca quando o item vale
+mais que todas as ervas pedidas, e o sorteio pede um item em 1 de cada 4 vezes (era 1 de cada 2). Medido com 3.000 visitas
+por nível: de 11% a 17% da Horta em moedas, e de 14% a 19% contando o que as caravanas acrescentam.

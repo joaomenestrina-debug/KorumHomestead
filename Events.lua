@@ -101,10 +101,10 @@ end
 
 -- how many units an event may ask or buy, when each one adds `extra` coins over selling it: the most it adds stays under
 -- B.EVENTS.capMinutes of what the Garden makes now (at least one unit)
+local function Cap() return B.GardenIncome(KH.db.level, V:Plots()) * B.EVENTS.capMinutes / 60 end
 local function Capped(n, extra)
     if extra <= 0 then return n end
-    local cap = B.GardenIncome(KH.db.level, V:Plots()) * B.EVENTS.capMinutes / 60
-    return math.max(1, math.min(n, math.floor(cap / extra)))
+    return math.max(1, math.min(n, math.floor(Cap() / extra)))
 end
 
 -- ----------------------------------------------------------------------------
@@ -116,7 +116,7 @@ function MAKE.urgent()
     local c = B.EVENTS.urgent
     local items = OpenItems()
     local o
-    if #items > 0 and Rand(2) == 1 then
+    if #items > 0 and Rand(4) == 1 then                             -- an item is worth much more than a herb: less often
         o = KH.Orders:MakeGoods()
         o.key = o.good
     else
@@ -124,8 +124,9 @@ function MAKE.urgent()
         o.key = o.plant
     end
     local normal = o.coins / o.qty                                  -- what a normal order pays for one
-    local qty = Capped(math.max(1, math.floor(o.qty * c.qtyFactor)), normal * c.payFactor - Value(o.key))
-    return {key = o.key, qty = qty, coins = math.floor(qty * normal * c.payFactor),
+    local pay = normal + math.min(normal * (c.payFactor - 1), Cap())  -- an item worth hours of a plot: one unit has the cap too
+    local qty = Capped(math.max(1, math.floor(o.qty * c.qtyFactor)), pay - Value(o.key))
+    return {key = o.key, qty = qty, coins = math.floor(qty * pay),
         xp = math.floor(o.xp / o.qty * qty * c.xpFactor), npc = o.npc, time = c.time}
 end
 
@@ -134,7 +135,7 @@ function MAKE.merchant()
     local pool = OpenHerbs()
     for _, id in ipairs(OpenItems()) do pool[#pool + 1] = id end
     local key = pool[Rand(#pool)]
-    local price = B.Round(Value(key) * c.priceFactor)
+    local price = B.Round(Value(key) + math.min(Value(key) * (c.priceFactor - 1), Cap()))
     return {key = key, price = price, left = Capped(c.max, price - Value(key)), time = c.time}
 end
 
@@ -149,8 +150,13 @@ function MAKE.caravan()
         local give = pool[Rand(#pool)]
         local get = give
         while #pool > 1 and get == give do get = pool[Rand(#pool)] end
-        local n = RandRange(4, 12)
         local gain = c.gainMin + (c.gainMax - c.gainMin) * (Rand(101) - 1) / 100
+        local n = Capped(RandRange(4, 12), Value(give) * (gain - 1))
+        -- a few herbs never buy an item worth hours: then it is the item that is given, for many herbs
+        if n * Value(give) * gain < Value(get) then
+            give, get = get, give
+            n = Capped(RandRange(4, 12), Value(give) * (gain - 1))
+        end
         local m = math.max(1, math.floor(n * Value(give) * gain / Value(get)))
         trades[i] = {give = give, n = n, get = get, m = m}
     end

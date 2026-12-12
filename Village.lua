@@ -298,6 +298,7 @@ function V:Update()
     if not w or KH.Now() < w.at + w.time then return nil end
     db.work = nil
     db.buildings[w.id] = math.min(V.MAX_LEVEL, self:Level(w.id) + 1)
+    if w.id == "workshop" then KH.Orders:Ensure() end            -- the item orders come with the Workshop, not at the next login
     db.nplots = self:Plots()
     if V.MAKES[w.id] then
         self:Produce()                                         -- what the old level made up to now

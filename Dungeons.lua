@@ -732,7 +732,9 @@ function Dg:Duration(id, party, opts)
 end
 
 function Dg:Cost(id, party)
-    return math.ceil(R.fishPerHour * Dg.Get(id).hours * #party)
+    local d = Dg.Get(id)
+    if d.fish then return d.fish * #party end
+    return math.ceil(R.fishPerHour * d.hours * #party)
 end
 
 -- coins, village xp and the xp of each follower {fid = xp} on a success with that total (a failure is half)
@@ -867,7 +869,9 @@ function Dg:Send(id, party, opts)
         -- someone new, only from where they are from (docs/masmorras.md §3.5)
         if d.raid then
             local luck = db.adventure.raidLuck and N.raidLuck or 0
-            if Roll() < (N.raidLegendary + luck) * rare then newcomer = Newcomer("raid", id) end
+            local pity = N.raidPity * (db.dungeons.raidDry or 0)
+            if Roll() < (N.raidLegendary + luck + pity) * rare then newcomer = Newcomer("raid", id) end
+            db.dungeons.raidDry = newcomer and 0 or (db.dungeons.raidDry or 0) + 1
             local pieces = B.NAMED[id]
             if pieces and Roll() < R.named * rare then named = pieces[math.min(#pieces, math.floor(Roll() * #pieces) + 1)] end
         elseif d.call then

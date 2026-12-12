@@ -299,8 +299,9 @@ class Homestead(unittest.TestCase):
         self.assertGreater(self.ev("NS.db.followers.mira.xp"), 0)
 
     def test_the_workshop_and_the_inn_are_lots_opened_by_the_hall_and_have_screens(self):
-        self.lua.execute("NS.db.coins = 50000; NS.db.goods.ore = 500; NS.db.buildings.hall = 3")
-        self.assertEqual(tuple(self.lua.eval("function() return NS.Village:CanUpgrade('workshop') end")())[:3], (False, "hall", 4))
+        self.lua.execute("NS.db.coins = 50000; NS.db.goods.ore = 500; NS.db.buildings.hall = 2")
+        self.assertEqual(tuple(self.lua.eval("function() return NS.Village:CanUpgrade('workshop') end")())[:3], (False, "hall", 3))
+        self.assertEqual(tuple(self.lua.eval("function() return NS.Village:CanUpgrade('inn') end")())[:3], (False, "hall", 4))
         self.lua.execute("NS.db.buildings.hall = 5; NS.db.buildings.workshop = 1; NS.db.buildings.inn = 1; NS.db.goods.fish = 30; NS.db.crops[2447] = 5; NS.db.crops[765] = 2")
         self.open("village")
         v = "NS.UI.screens.village.spots"

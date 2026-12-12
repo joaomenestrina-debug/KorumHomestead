@@ -48,7 +48,8 @@ function W.Value(id)
     local r = W.Recipe(id)
     local sum = 0
     for _, input in ipairs(r.inputs) do sum = sum + InputValue(input[1]) * input[2] end
-    return B.Round(B.CRAFT.markup * sum + B.CRAFT.perMinute * r.time / 60)
+    local garden = B.GardenIncome(B.BUILD_GATE[r.level], r.level + 1)          -- an hour of the Garden at that Village level
+    return B.Round(B.CRAFT.markup * sum + B.CRAFT.gardenShare * garden * r.time / 3600)
 end
 function W.XP(id)
     local r = W.Recipe(id)

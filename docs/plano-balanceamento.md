@@ -1,6 +1,6 @@
-# Plano de ação: balanceamento e novidades (proposta de 11/12/2026)
+# Plano de ação: balanceamento e novidades (11/12/2026)
 
-**Estado: proposta, aguardando a aprovação do dono.** Nada daqui está no código.
+**Estado: aprovado pelo dono em 11/12, com as recomendações da §6.** O que entrou e a medição final estão na §7.
 
 Os números vêm de um jogador robô que joga a vila de um save novo até 150 dias, no simulador dos testes. São dois perfis:
 **ativo** (2 sessões de 1 h por dia) e **casual** (3 visitas de 10 min por dia). Cada resultado é a média de 3 partidas
@@ -27,8 +27,8 @@ motivo é o corte do XP das encomendas de ervas antes de existirem masmorras.
 
 | # | Mudança | Hoje | Proposta |
 |---|---|---|---|
-| B1 | Oficina abre com o Salão | 4 (Vila 20) | **3 (Vila 12)** |
-| B2 | Estalagem abre com o Salão | 5 (Vila 30) | **4 (Vila 20)** |
+| B1 | Oficina abre com a Sede | 4 (Vila 20) | **3 (Vila 12)** |
+| B2 | Estalagem abre com a Sede | 5 (Vila 30) | **4 (Vila 20)** |
 | B3 | XP da vila nas masmorras (`xpShare`) | 0,5% | **2%** (o T7.11 pedia 5%: passava de 75% do XP no casual) |
 | B4 | XP das encomendas de ervas (`xpFactor`) | 3 | **3 até a Vila 19, 2 a partir da 20** |
 | B5 | Pagamento das encomendas de ervas | 1,6× | **1,3×** (como no T7.11) |
@@ -104,9 +104,27 @@ O robô roda antes de cada pacote, nos dois perfis, com 3 partidas cada. O pacot
 **Saves:** nada se perde. Construções, moedas e seguidores ficam como estão. Quem já tem a Vila 12 ou 20 só vê a Oficina ou a
 Estalagem liberada mais cedo, e as encomendas abertas mantêm o preço antigo até serem entregues.
 
-## 6. Decisões do dono
+## 6. Decisões do dono (todas aprovadas em 11/12)
 
 1. **B1 a B9 entram no lugar do T7.11 como foi aprovado?** Recomendado: sim.
 2. **A vila pode terminar mais cedo?** Recomendado: sim, com as Obras (N3) como conteúdo do fim. A alternativa é encarecer as
    construções das Vilas 42 e 55, o que precisa de nova medição.
 3. **N2, N3 e N5, que são novas, estão aprovadas?** Recomendado: sim.
+
+## 7. O que entrou no código
+
+**B1 a B11** entraram em 12/12, com duas diferenças para a tabela da §2:
+
+- **B5:** as encomendas de ervas pagam **1,2×**, e não 1,3×. Com 1,3× e tudo ligado, a Oficina ficava em 35% das moedas do
+  ativo entre as Vilas 45 e 59, atrás das ervas (39%), e a meta da §5 não era cumprida.
+- **Visitantes:** com os itens valendo mais, precisaram de um limite por unidade (`eventos.md`).
+
+O robô está em `ferramentas/robo.py`, e `ferramentas/robo_resumo.py` compara as partidas.
+
+| 3 partidas por perfil, B1 a B11 | Ativo | Casual |
+|---|---|---|
+| Oficina / Estalagem | dia 6,6 / 12,9 | dia 23,5 / 36,2 |
+| Vila 30 / Vila 60 | dia 23 / 43 | dia 47 / 66 |
+| Maior intervalo sem construção nova | 10 a 11 dias | 15 dias |
+| Oficina nas moedas (Vila 30–44 / 45–59 / 60) | 43 / 49 / 42% | 59 / 51 / 39% |
+| Masmorras no XP (Vila 30–44 / 45–59 / 60) | 39 / 39 / 43% | 60 / 50 / 48% |

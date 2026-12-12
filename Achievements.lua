@@ -98,7 +98,7 @@ A.LIST = {
     {id = "harvest100", cat = "garden", points = 10, goal = 100, value = function() return Stat("harvested") end},
     {id = "harvest1k", cat = "garden", points = 10, goal = 1000, value = function() return Stat("harvested") end},
     {id = "harvest10k", cat = "garden", points = 25, goal = 10000, value = function() return Stat("harvested") end},
-    {id = "harvest100k", cat = "garden", points = 50, goal = 100000, value = function() return Stat("harvested") end},
+    {id = "harvest100k", cat = "garden", points = 50, goal = 50000, value = function() return Stat("harvested") end},
     {id = "plots", cat = "garden", points = 25, goal = 8, value = function() return db().nplots or 0 end},
     -- the buildings
     {id = "buildAll", cat = "buildings", points = 10, goal = 8, value = function() return Built(1) end},

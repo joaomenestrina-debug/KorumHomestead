@@ -40,7 +40,7 @@ KH.MIGRATIONS = {
         for _, o in pairs(db.orders or {}) do
             local plant = o.plant and KH.Data.Plant(o.plant)
             if plant and o.qty then
-                o.coins, o.xp = KH.Orders.HerbPay(plant, o.qty), KH.Orders.HerbXP(plant, o.qty)
+                o.coins, o.xp = KH.Orders.HerbPay(plant, o.qty), KH.Orders.HerbXP(plant, o.qty, level)
             end
         end
     end,

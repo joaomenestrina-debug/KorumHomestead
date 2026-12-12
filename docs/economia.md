@@ -138,3 +138,9 @@ As mudanças aprovadas:
 Efeitos esperados: depois da vila 30 a subida fica ~27% mais rápida; antes da vila 30 (sem masmorras), ~17% mais lenta.
 Refazer o teste de simulação (vila inteira em ~250 h de Horta) e conferir a ordem das fontes nos níveis 30, 45 e 58.
 
+### O que entrou de fato (12/12)
+
+A revisão acima foi medida com o jogador robô e trocada pelo [plano de balanceamento](plano-balanceamento.md), aprovado
+pelo dono: sozinha, ela atrasava o começo da vila. Valores no código: `xpShare` **2%**; `xpFactor` **3 até a Vila 19 e 2 a
+partir da 20**; encomendas de ervas pagam **1,2×** e as de itens **2×**; a fabricação paga **0,7 h de Horta por hora**;
+Oficina na **Sede 3** e Estalagem na **Sede 4**. A medição final está na §7 do plano.

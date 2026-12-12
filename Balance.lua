@@ -72,19 +72,20 @@ end
 
 -- Order slots, NPC count, quantity formula, level range, reward multipliers and XP divisor.
 -- The Market: 4 herb orders and 4 Workshop item orders (docs/economia.md, rule 4).
---   xpFactor            a herb order gives this many times the harvest xp of the herbs it takes
+--   xpFactor            a herb order gives this many times the harvest xp of the herbs it takes; xpFactorEarly before
+--                       the Village reaches xpEarlyUntil, when there are no dungeons to give xp yet (plan of 11/12)
 --   goods*              item orders: amount (base + random + one more every goodsLevels), pay and xp over the item's value
 B.ORDERS = {
     herbSlots = 4, goodsSlots = 4, slots = 8,
-    xpFactor = 3,
+    xpFactor = 2, xpFactorEarly = 3, xpEarlyUntil = 20,
     goodsBase = 1, goodsRandom = 2, goodsLevels = 20,
-    goodsPayMultiplier = 1.6, goodsXpFactor = 2,
+    goodsPayMultiplier = 2, goodsXpFactor = 2,
     npcCount = 6,
     quantityBase = 2,
     quantityRandom = 5,
     quantityLevels = 15,
     plantLevelRange = 15,
-    payMultiplier = 1.6,
+    payMultiplier = 1.2,
 }
 
 -- Daily order size, pay, and streak prizes.
@@ -104,7 +105,7 @@ B.DAILY = {
 
 -- Village level cap and Hall levels required to open each building.
 B.VILLAGE_MAX_LEVEL = 7
-B.NEEDS_HALL = {mine = 2, pond = 3, workshop = 4, inn = 5}
+B.NEEDS_HALL = {mine = 2, pond = 3, workshop = 3, inn = 4}
 
 -- The buildings walk with the Village (docs/economia.md, rule 6): building level n needs Village level BUILD_GATE[n], and
 -- costs BUILD_HOURS[n] hours of what the Garden earns at that Village level (n + 1 plots, the best herb), times the weight
@@ -195,10 +196,11 @@ B.BARN_PER_LEVEL = 40
 B.MARKET_BONUS_PER_LEVEL = 0.04
 
 -- The Workshop always pays more than its raw materials, in coins and in xp (docs/economia.md, rule 5):
---   value  = markup * (sell price of the inputs) + perMinute * minutes of crafting
+--   value  = markup * (sell price of the inputs) + gardenShare of what the Garden earns in the time of crafting, at the
+--            Village level the recipe asks: the Workshop is the largest source of coins (owner, 26/11)
 --   xp     = xpFactor * (harvest xp of the herb inputs, per herb) + xpPerMinute * minutes
 --   ore and fish count goodXP each as an input
-B.CRAFT = {markup = 1.5, perMinute = 2, xpFactor = 4, xpPerMinute = 1, goodXP = 0.5,
+B.CRAFT = {markup = 1.5, gardenShare = 0.7, xpFactor = 4, xpPerMinute = 1, goodXP = 0.5,
     queueBase = 3, queuePerLevel = 1}        -- places in the queue: 3 at Workshop 1, one more each level (9 at 7)
 
 -- Workshop recipes: recipe id, trade, required level, craft seconds, and input item ids or goods.
@@ -375,11 +377,12 @@ B.FOLLOWERS = {
 --   dungeon     the chance on a success, by the level of the dungeon (only where someone is from)
 --   legendaryShare  where a Legendary lives beside another follower, this share of the finds is the Legendary
 --   raidLegendary   the chance of the Legendary of a raid on a success; raidLuck = what killing a raid boss with the
---                   character adds to it, once (the Adventure)
+--                   character adds to it, once (the Adventure); raidPity = what each success without one adds, until
+--                   the Legendary comes
 --   rescue      the chance that who was saved in a rescue call stays
 --   guarantee   after this many dungeons with nobody new, the next success brings a Rare
 B.NEWCOMER = {dungeon = {{upTo = 10, chance = 0.01}, {upTo = 20, chance = 0.02}, {upTo = 30, chance = 0.03}},
-    legendaryShare = 0.10, raidLegendary = 0.02, raidLuck = 0.10, rescue = 0.25, guarantee = 40}
+    legendaryShare = 0.10, raidLegendary = 0.02, raidPity = 0.03, raidLuck = 0.10, rescue = 0.25, guarantee = 40}
 
 -- Work (owner, 19/11): the Mine and the Pond have one place each for a follower at home. While it works there it does
 -- not go out; anyone adds `any` to what the building makes, who has the trade of the place (`job` of the follower) adds
@@ -454,7 +457,7 @@ B.DUNGEONS = {
     {id = "stratholme", level = 30, size = 3, hours = 6, threats = {"undead", "horde", "boss", "fear"}, env = "crypt"},
     -- the raids: once every B.RAID.every seconds each, counted from when it was done
     {id = "onyxia", level = 30, size = 6, hours = 24, threats = {"boss", "magic", "fear", "horde", "armored"}, env = "cave",
-        raid = true},
+        raid = true, fish = 40},       -- fish: for each follower; 6 of them must fit in the Barn at level 7 (280)
 }
 
 -- The trophy of each dungeon: a real item that drops there in the game (its icon). The new dungeons of the Forever get
@@ -505,7 +508,7 @@ B.COMBOS = {
 B.DUNGEON = {
     threat = 25, below = 5, above = 2, aboveMax = 10, missing = 20, maxChance = 150, warnBelow = 5,
     threatEarly = {{upTo = 3, points = 10}, {upTo = 6, points = 15}, {upTo = 9, points = 20}},
-    coinShare = 0.045, xpShare = 0.005, fishPerHour = 2,
+    coinShare = 0.045, xpShare = 0.02, fishPerHour = 2,
     fxpBase = 60, fxpPerLevel = 4, lowGap = 5, lowXP = 0.25,
     openAhead = 3, injury = 0.30, injuryHours = 2, daily = 0.5,
     merit = {chance = 0.10, from = 8}, epic = {chance = 0.05, from = 19},

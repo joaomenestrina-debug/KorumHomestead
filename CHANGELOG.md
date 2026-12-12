@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.3.0-alpha2
+- The Workshop opens at Hall 3 (Village 12) and the Inn at Hall 4 (Village 20), earlier than before.
+- New balance: dungeons give four times the Village XP, crafting and the item orders pay much more, and herb orders pay a little less. Orders already open keep their price.
+- Onyxia's Lair asks for 40 fish for each follower, so a full group fits in the Barn, and each victory that brings no Legendary makes the next one more likely to.
+- The harvest achievement "The Endless Harvest" asks for 50,000 herbs instead of 100,000.
+
+### Em português
+- A Oficina abre com a Sede 3 (Vila 12) e a Estalagem com a Sede 4 (Vila 20), antes do que era.
+- Novo balanço: as masmorras dão quatro vezes mais XP da Vila, a fabricação e as encomendas de itens pagam bem mais, e as encomendas de ervas pagam um pouco menos. Encomendas já abertas mantêm o preço.
+- O Covil da Onyxia pede 40 peixes por seguidor, então o grupo cheio cabe no Celeiro, e cada vitória sem um Lendário aumenta a chance na próxima.
+- A conquista de colheita "A Colheita Sem Fim" pede 50.000 ervas em vez de 100.000.
+
 ## 2.3.0-alpha1
 - The followers list shows the weapon and the armor each one wears, beside the abilities.
 - The Inn has a Work tab: the Garden (plants grow faster), the Workshop (crafts are faster) and the Market (sales and orders pay more) have a place of work too, like the Mine and the Pond. Gardeners, artisans and traders give more, and the followers in the Lodging can work.

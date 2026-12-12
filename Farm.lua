@@ -191,8 +191,9 @@ end
 function Orders.HerbPay(plant, qty)
     return math.floor(qty * plant.sell * B.ORDERS.payMultiplier)
 end
-function Orders.HerbXP(plant, qty)
-    return math.floor(qty * plant.xp / plant.yield * B.ORDERS.xpFactor)
+function Orders.HerbXP(plant, qty, level)          -- `level`: of a save still being migrated
+    local early = (level or KH.db.level or 1) < B.ORDERS.xpEarlyUntil
+    return math.floor(qty * plant.xp / plant.yield * (early and B.ORDERS.xpFactorEarly or B.ORDERS.xpFactor))
 end
 
 -- the slots of each kind: 1..herbSlots ask herbs, the rest ask Workshop items
