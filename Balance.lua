@@ -521,7 +521,7 @@ B.QUESTS = {
 
 -- The decorations of the map (Decor.lua): `hours` of the Garden at the highest level; x, y = where its feet stand on the map
 -- (664 x 332) and size; `art` = its drawing is in Media/Village (A9); a new piece may use a game `icon` until its drawing arrives;
--- `ground` = the patch of earth under it, joined to the road (ferramentas/chao_das_decoracoes.py, to run again after a move);
+-- `ground` = the paved ground under it, joined to the road (ferramentas/calcamento_da_vila.py, to run again after a move);
 -- `groundY` = the middle of that patch, when the piece does not stand right on it
 B.DECOR = {list = {
     {id = "flowers", hours = 12, x = 494, y = 208, size = 32, art = true, ground = true},

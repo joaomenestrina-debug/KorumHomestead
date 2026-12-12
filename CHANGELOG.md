@@ -10,6 +10,7 @@
 - Training: a follower that waits in the Lodging can train for 4 hours, for coins, up to 5 levels under your best one.
 - The Book tracks each dungeon's first run and trophy. Select a dungeon or a combo to set up a group.
 - Decorations: ten pieces for the village map, from a flower bed to a clock tower. Buy them with coins at the Hall, in any order; they only change how the village looks.
+- The roads and the lots of the village are paved, with a kerb of stones, on the grass and on the snow.
 
 ### Em português
 - A Oficina abre com a Sede 3 (Vila 12) e a Estalagem com a Sede 4 (Vila 20), antes do que era.
@@ -21,6 +22,7 @@
 - Treino: um seguidor que espera no Alojamento pode treinar por 4 horas, por moedas, até 5 níveis abaixo do seu melhor.
 - O Livro acompanha a primeira ida e os troféus de cada masmorra. Selecione uma masmorra ou um combo para montar o grupo.
 - Decorações: dez peças para o mapa da vila, do canteiro de flores à torre do relógio. Compre com moedas na Sede, em qualquer ordem; elas só mudam a aparência da vila.
+- As estradas e os terrenos da vila agora são calçados, com meio-fio de pedra, na grama e na neve.
 
 ## 2.3.0-alpha1
 - The followers list shows the weapon and the armor each one wears, beside the abilities.
