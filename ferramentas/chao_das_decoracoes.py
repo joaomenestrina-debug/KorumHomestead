@@ -5,14 +5,14 @@
 Everything on the map stands on packed earth joined to the road. For each piece of GROUND this script opens a patch of
 that earth at the place of the piece (B.DECOR), with the earth and the colours of the edges taken from the map itself, and
 writes only the patch, as Media/Village/deco_<id>_ground.tga and deco_<id>_ground_winter.tga (for the snowy map).
-A patch drawn by hand in arquivo/arte_v9 (A9b: the road parting around the fountain) wins over the script's; it only fits the
+A patch drawn by hand in arquivo/arte_v9 (A9b: the road widening into a paved square around the fountain) wins over the script's; it only fits the
 place it was drawn for. Run this again after moving a piece. Where the map already is road, the patch is transparent: the road runs on through it.
 """
 import pathlib
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
@@ -99,37 +99,20 @@ def reduce(img):
     return Image.fromarray(np.clip(small, 0, 255).astype("uint8"), "RGBA")
 
 
-# what the drawing of the fountain left of the old road inside the island, in pixels of its square (x1, y1, x2, y2), and
-# where in the same square the clean grass (or snow) that covers it comes from (x, y)
-LEFTOVER = {"fountain": [((330, 238, 452, 292), (200, 340))]}
-
-# ... and what is inside the drawing itself (a corner of a lot, with its flowers): the corners of the spot, and the grass
-SPOT = {"fountain": [([(118, 178), (134, 168), (160, 158), (196, 151), (226, 149), (226, 172), (204, 200), (124, 200)], (60, 190))]}
+# the drawing of the fountain also copies the road at both ends, a little off the road of the map: only what is between these
+# two sides of its square is used, fading over FADE pixels, and the road of the map goes on from there
+KEEP = {"fountain": (84, 432)}
+FADE = 26
 
 
-def cover(drawn, under, name):
-    """The drawing over the leftovers covered with grass: under the drawing where the old road shows, over it in SPOT."""
-    base = np.array(under).astype(int)
-    r, g, b = base[..., 0], base[..., 1], base[..., 2]
-    road = Image.fromarray(((r > 110) & (r - b > 45) & (r - g > 18)).astype("uint8") * 255)
-    road = road.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.GaussianBlur(2))
-    out = Image.new("RGBA", drawn.size)
-    for (x1, y1, x2, y2), (gx, gy) in LEFTOVER.get(name, []):
-        w, h = x2 - x1, y2 - y1
-        box = Image.new("L", (w, h))
-        box.paste(255, (6, 6, w - 6, h - 6))
-        box = np.minimum(np.array(box.filter(ImageFilter.GaussianBlur(3))), np.array(road.crop((x1, y1, x2, y2))))
-        piece = under.crop((gx, gy, gx + w, gy + h)).convert("RGBA")
-        piece.putalpha(Image.fromarray(box))
-        out.paste(piece, (x1, y1))
-    out.alpha_composite(drawn)
-    for corners, (dx, dy) in SPOT.get(name, []):
-        mask = Image.new("L", drawn.size)
-        ImageDraw.Draw(mask).polygon(corners, fill=255)
-        moved = Image.new("RGBA", drawn.size)
-        moved.paste(under.convert("RGBA"), (-dx, -dy))
-        out.paste(moved, (0, 0), mask.filter(ImageFilter.GaussianBlur(1.5)))
-    return out
+def trim(drawn, name):
+    if name not in KEEP:
+        return drawn
+    left, right = KEEP[name]
+    x = np.arange(drawn.width)
+    rgba = np.array(drawn).astype(float)
+    rgba[..., 3] *= np.clip(np.minimum(x - left, right - x) / FADE, 0, 1)
+    return Image.fromarray(rgba.astype("uint8"), "RGBA")
 
 
 def places():
@@ -145,10 +128,7 @@ def main():
         art = Image.open(path).convert("RGB")
         for i, (name, shapes) in enumerate(GROUND.items()):
             drawn = DRAWN / f"deco_{name}_ground{suffix}@hd.png"
-            x, y = where[name]
-            k = art.width / 664
-            square = art.transform((512, 512), Image.EXTENT, ((x - 40) * k, (y - 40) * k, (x + 40) * k, (y + 40) * k), Image.BICUBIC)
-            ground = (reduce(cover(Image.open(drawn).convert("RGBA"), square, name)) if drawn.is_file()
+            ground = (reduce(trim(Image.open(drawn).convert("RGBA"), name)) if drawn.is_file()
                       else patch(art, where[name], shapes, bool(suffix), 40 + i))
             ground.save(OUT / f"deco_{name}_ground{suffix}.tga", compression=None)
     print(f"{len(GROUND) * len(MAPS)} pedaços de chão em {OUT}")
