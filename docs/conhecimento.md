@@ -50,7 +50,7 @@ Tudo corre pelo relógio, mesmo com o jogo fechado. Addon independente, Lua 5.1,
 | **Aventura** | chefe do personagem inspira seguidores; raide dá Insígnia Épica; zona visitada chama mais; lembrete pequeno no voo e na fila | `masmorras.md` §12 |
 | **Conquistas** | 55 em 9 categorias, todas visíveis com o que pedem e quanto falta; pontos; cartão ao conseguir; Mestre do Homestead pede todas | `Achievements.lua` |
 | **Personagens** | 5 vozes comentam os avisos (Intendente, Capataz, Escrivão, Mordomo, Conselheira), com retratos e falas EN/ptBR variadas; o Intendente ensina os primeiros passos; o Mordomo anuncia cada versão nas Novidades; desligável | [`personagens.md`](personagens.md) |
-| **Resto** | Novidades, "Enquanto você esteve fora", Guia, Ajustes, ícone na tela com aviso, botão do minimapa, zoom 60–150%, Véu de Inverno, ptBR/EN; dez decorações no mapa, compradas na Sede; a A9b ajusta o chão do chafariz com uma pequena rotatória contínua e uma ilha toda ladrilhada, em grama e neve | — |
+| **Resto** | Novidades, "Enquanto você esteve fora", Guia, Ajustes, ícone na tela com aviso, botão do minimapa, zoom 60–150%, Véu de Inverno, ptBR/EN; dez decorações no mapa, compradas na Sede; a A9b ajusta o chão do chafariz com uma estrada única que se alarga em praça ladrilhada ao redor do chafariz, em grama e neve | — |
 
 ## 4. Regras de texto
 
@@ -113,7 +113,7 @@ S5 confirmadas (22/11); cinco personagens no lugar de um prefeito (22/11); masmo
 | 13 | Teste do T3.0 (`/kh debug`, `/kh eventos`) e ajuste da §12 de `masmorras.md` | Dono, depois Claude | — | a fazer |
 | 14 | Teste de economia com tudo ligado, antes da Release | Claude | — | ✅ 12/12, com `ferramentas/robo.py`; repetir antes da Release |
 | 15 | Herbário (coleção das ervas colhidas, com conquistas) | Claude | — | ideia aprovada no plano |
-| 16 | Decorações no mapa (arte A9 e chão A9b) | Codex, depois Claude | — | A9 importada em 12/12 (`arquivo/arte_v8/`, `Media/Village/deco_*`). A9b: par de terrenos do chafariz em `arquivo/arte_v9/`, com o caminho contínuo e a ilha interna toda ladrilhada, PR para `claude/masmorras`; os outros seis recortes foram mantidos por já combinarem com os lotes. Falta aprovação do dono |
+| 16 | Decorações no mapa (arte A9 e chão A9b) | Codex, depois Claude | — | A9 importada em 12/12 (`arquivo/arte_v8/`, `Media/Village/deco_*`). A9b: par de terrenos do chafariz em `arquivo/arte_v9/`, com um único caminho que se alarga em praça ladrilhada ao redor do chafariz, PR para `claude/masmorras`; os outros seis recortes foram mantidos por já combinarem com os lotes. Falta aprovação do dono |
 | 17 | Seguidores andando na vila, perto de onde trabalham (arte A10) | Codex, depois Claude | — | a pedir |
 | 18 | Mais de uma vaga de trabalho por construção nos níveis altos | Claude | teste do dono | a decidir |
 | 19 | `instalar.py` volta para a pasta principal; pasta principal na `main` | Claude | Release 2.2.0 | a fazer |
