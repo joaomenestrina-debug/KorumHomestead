@@ -5,18 +5,20 @@
 Everything on the map stands on packed earth joined to the road. For each piece of GROUND this script opens a patch of
 that earth at the place of the piece (B.DECOR), with the earth and the colours of the edges taken from the map itself, and
 writes only the patch, as Media/Village/deco_<id>_ground.tga and deco_<id>_ground_winter.tga (for the snowy map).
-Run it again after moving a piece. Where the map already is road, the patch is transparent: the road runs on through it.
+A patch drawn by hand in arquivo/arte_v9 (A9b: the road parting around the fountain) wins over the script's; it only fits the
+place it was drawn for. Run this again after moving a piece. Where the map already is road, the patch is transparent: the road runs on through it.
 """
 import pathlib
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
 OUT = ROOT / "Media" / "Village"
 MAPS = {"": ROOT / "arquivo/arte_v5/map@hd.png", "_winter": ROOT / "arquivo/arte_v6/map_winter@hd.png"}
+DRAWN = ROOT / "arquivo" / "arte_v9"
 SPAN = 80                       # each texture covers a square of 80 units of the map (664 x 332), the feet in the middle
 PX = 128                        # ... in 128 pixels
 WORK = 4                        # drawn at this many pixels for each unit, then reduced
@@ -85,19 +87,56 @@ def patch(art, place, shapes, winter, seed):
     alpha[road] = 0
     alpha[(rim | outer) & near_road] = 0
     rgba = np.dstack([np.clip(colour, 0, 255), alpha * 255]).astype("uint8")
-    img = Image.fromarray(rgba, "RGBA")
-    pre = np.array(img).astype(float)                                                  # reduced with the colour weighted by alpha
+    return reduce(Image.fromarray(rgba, "RGBA"))
+
+
+def reduce(img):
+    """To the size of the game, with the colour weighted by the transparency (no dark or light line at the edges)."""
+    pre = np.array(img).astype(float)
     pre[..., :3] *= pre[..., 3:] / 255
     small = np.stack([np.array(Image.fromarray(pre[..., c].astype("float32")).resize((PX, PX), Image.LANCZOS)) for c in range(4)], -1)
     small[..., :3] = small[..., :3] / np.maximum(small[..., 3:], 1) * 255
     return Image.fromarray(np.clip(small, 0, 255).astype("uint8"), "RGBA")
 
 
+# what the drawing of the fountain left of the old road inside the island, in pixels of its square (x1, y1, x2, y2), and
+# where in the same square the clean grass (or snow) that covers it comes from (x, y)
+LEFTOVER = {"fountain": [((330, 238, 452, 292), (200, 340))]}
+
+# ... and what is inside the drawing itself (a corner of a lot, with its flowers): the corners of the spot, and the grass
+SPOT = {"fountain": [([(118, 178), (134, 168), (160, 158), (196, 151), (226, 149), (226, 172), (204, 200), (124, 200)], (60, 190))]}
+
+
+def cover(drawn, under, name):
+    """The drawing over the leftovers covered with grass: under the drawing where the old road shows, over it in SPOT."""
+    base = np.array(under).astype(int)
+    r, g, b = base[..., 0], base[..., 1], base[..., 2]
+    road = Image.fromarray(((r > 110) & (r - b > 45) & (r - g > 18)).astype("uint8") * 255)
+    road = road.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.GaussianBlur(2))
+    out = Image.new("RGBA", drawn.size)
+    for (x1, y1, x2, y2), (gx, gy) in LEFTOVER.get(name, []):
+        w, h = x2 - x1, y2 - y1
+        box = Image.new("L", (w, h))
+        box.paste(255, (6, 6, w - 6, h - 6))
+        box = np.minimum(np.array(box.filter(ImageFilter.GaussianBlur(3))), np.array(road.crop((x1, y1, x2, y2))))
+        piece = under.crop((gx, gy, gx + w, gy + h)).convert("RGBA")
+        piece.putalpha(Image.fromarray(box))
+        out.paste(piece, (x1, y1))
+    out.alpha_composite(drawn)
+    for corners, (dx, dy) in SPOT.get(name, []):
+        mask = Image.new("L", drawn.size)
+        ImageDraw.Draw(mask).polygon(corners, fill=255)
+        moved = Image.new("RGBA", drawn.size)
+        moved.paste(under.convert("RGBA"), (-dx, -dy))
+        out.paste(moved, (0, 0), mask.filter(ImageFilter.GaussianBlur(1.5)))
+    return out
+
+
 def places():
     import test_homestead
     h = test_homestead.Homestead("test_a_new_homestead_has_two_plots_and_a_little_money")
     h.setUp()
-    return {d["id"]: (d["x"], d["y"]) for d in h.lua.eval("NS.Balance.DECOR.list").values()}
+    return {d["id"]: (d["x"], d["groundY"] or d["y"]) for d in h.lua.eval("NS.Balance.DECOR.list").values()}
 
 
 def main():
@@ -105,7 +144,13 @@ def main():
     for suffix, path in MAPS.items():
         art = Image.open(path).convert("RGB")
         for i, (name, shapes) in enumerate(GROUND.items()):
-            patch(art, where[name], shapes, bool(suffix), 40 + i).save(OUT / f"deco_{name}_ground{suffix}.tga", compression=None)
+            drawn = DRAWN / f"deco_{name}_ground{suffix}@hd.png"
+            x, y = where[name]
+            k = art.width / 664
+            square = art.transform((512, 512), Image.EXTENT, ((x - 40) * k, (y - 40) * k, (x + 40) * k, (y + 40) * k), Image.BICUBIC)
+            ground = (reduce(cover(Image.open(drawn).convert("RGBA"), square, name)) if drawn.is_file()
+                      else patch(art, where[name], shapes, bool(suffix), 40 + i))
+            ground.save(OUT / f"deco_{name}_ground{suffix}.tga", compression=None)
     print(f"{len(GROUND) * len(MAPS)} pedaços de chão em {OUT}")
 
 

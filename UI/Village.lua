@@ -60,7 +60,7 @@ local function BuildVillage(win)
         if d.ground then
             f.ground = map:CreateTexture(nil, "BORDER")
             f.ground:SetSize(80 * scale, 80 * scale)
-            f.ground:SetPoint("TOPLEFT", map, "TOPLEFT", (d.x - 40) * scale, -(d.y - 40) * scale)
+            f.ground:SetPoint("TOPLEFT", map, "TOPLEFT", (d.x - 40) * scale, -((d.groundY or d.y) - 40) * scale)
             f.ground:Hide()
         end
         f:Hide()
