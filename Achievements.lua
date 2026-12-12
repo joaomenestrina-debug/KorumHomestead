@@ -139,6 +139,11 @@ A.LIST = {
         return Followers(function(f) return f.mastery ~= nil end) end},
     {id = "masteryAll", cat = "followers", points = 50, goal = 18, value = function()
         return Followers(function(f) return f.mastery ~= nil end) end},
+    {id = "friends1", cat = "followers", points = 10, goal = 1, value = function() return KH.Inn:BondCount(1) end},
+    {id = "friends3", cat = "followers", points = 25, goal = 1, value = function() return KH.Inn:BondCount(3) end},
+    {id = "friends10", cat = "followers", points = 50, goal = 10, value = function() return KH.Inn:BondCount(3) end},
+    {id = "quest1", cat = "followers", points = 10, goal = 1, value = function() return KH.Inn:QuestCount() end},
+    {id = "quest18", cat = "followers", points = 50, goal = 18, value = function() return KH.Inn:QuestCount() end},
     {id = "workers", cat = "followers", points = 10, goal = 5, value = Workers},
     -- the dungeons
     {id = "runs1", cat = "dungeons", points = 10, goal = 1, value = function() return Dg().runs or 0 end},

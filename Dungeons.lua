@@ -153,7 +153,8 @@ end
 function I:Traits(id)
     local def, f = I.Def(id), self:Get(id)
     local out = {type(def.trait) == "table" and def.trait or {def.trait}}
-    if f.trait then out[2] = def.epic[f.trait] end
+    if f.trait then out[#out + 1] = def.epic[f.trait] end
+    if f.quest then out[#out + 1] = B.QUESTS[id].trait end         -- the one of its personal mission
     return out
 end
 
@@ -175,6 +176,8 @@ function I:State(id)
     end
     local f = self:Get(id)
     if (f.hurt or 0) > now then return "hurt", f.hurt - now end
+    local t, left = self:Training()
+    if t and t.id == id then return "training", left end
     return "home", 0
 end
 
@@ -477,7 +480,9 @@ for i, d in ipairs(B.DUNGEONS) do Dg.BY_ID[d.id] = d; d.index = i end
 -- a dungeon of the list, or the place of a call that is open (Events.lua: its event carries the same fields)
 function Dg.Get(id)
     local d = Dg.BY_ID[id]
-    if d or type(id) ~= "string" or id:sub(1, 5) ~= "call:" then return d end
+    if d or type(id) ~= "string" then return d end
+    if id:sub(1, 6) == "quest:" then return I.QuestDef(id:sub(7)) end       -- a personal mission (Followers.lua)
+    if id:sub(1, 5) ~= "call:" then return nil end
     for _, e in ipairs(KH.Events:Open()) do
         if e.def and e.def.id == id then return e.def end
     end
@@ -486,6 +491,7 @@ end
 -- what a dungeon, a call or a kept run is called
 function Dg.Name(d)
     if type(d) == "string" then d = Dg.Get(d) or {id = d} end
+    if d.quest then return KH.T("questName", KH.T("fol_" .. d.quest)) end
     if d.call then return KH.T("callName", KH.T("call_" .. d.call), KH.T("pl_" .. d.place)) end
     return KH.T("dg_" .. d.id)
 end
@@ -499,6 +505,7 @@ end
 function Dg:Open(id)
     local d = Dg.Get(id)
     if d and d.call then return #I:RoomList() > 0 end
+    if d and d.quest then return #I:RoomList() > 0 and I:Quest(d.quest) == "open" end
     return d ~= nil and #I:RoomList() > 0 and self:Best() + R.openAhead >= d.level
 end
 
@@ -524,24 +531,80 @@ function Dg:RaidLeft(id)
     return math.max(0, at + B.RAID.every - KH.Now())
 end
 
--- the combos a group forms: two abilities of two different followers
+-- a combo between two friends is worth more: a copy with its numbers up
+local function Friendly(c, level)
+    if level == 0 then return c end
+    local up = 1 + B.BONDS.combo * level
+    local out = {bond = level}
+    for k, v in pairs(c) do out[k] = v end
+    for _, k in ipairs({"points", "undead", "boss", "fxp", "coins"}) do if c[k] then out[k] = c[k] * up end end
+    for _, k in ipairs({"points", "undead", "boss"}) do if out[k] then out[k] = Round(out[k]) end end
+    if c.short then out.short = math.min(B.BONDS.shortMax, c.short * up) end
+    if c.rare then out.rare = 1 + (c.rare - 1) * up end
+    return out
+end
+
+-- the combos a group forms: two abilities of two different followers (the closest friends that can form it)
 function Dg:Combos(party)
     local out = {}
     for _, c in ipairs(B.COMBOS) do
-        local found = false
+        local found, bond = false, 0
         for _, fa in ipairs(party) do
             for _, fb in ipairs(party) do
-                if fa ~= fb and not found then
+                if fa ~= fb then
                     local hasA, hasB = false, false
                     for _, ab in ipairs(I:Abilities(fa)) do if Has(c.a, ab) then hasA = true end end
                     for _, ab in ipairs(I:Abilities(fb)) do if Has(c.b, ab) then hasB = true end end
-                    found = hasA and hasB
+                    if hasA and hasB then found, bond = true, math.max(bond, I:Bond(fa, fb)) end
                 end
             end
         end
-        if found then out[#out + 1] = c end
+        if found then out[#out + 1] = Friendly(c, bond) end
     end
     return out
+end
+
+-- what is left to do in a dungeon, for the Book: {run, trophy} = true when done, and how many of how many
+function Dg:Progress(id)
+    local d = KH.db.dungeons
+    local run = ((d.done or {})[id] or 0) > 0
+    local trophy
+    if B.TROPHIES[id] then trophy = ((d.trophies or {})[id] or 0) > 0 end
+    local have = (run and 1 or 0) + (trophy and 1 or 0)
+    return run, trophy, have, trophy == nil and 1 or 2
+end
+
+-- a group of free followers that forms a combo and the highest open dungeon where it goes well (the Book opens it)
+function Dg:ComboRun(comboId)
+    local pairsOf = {}
+    local free = {}
+    for _, fid in ipairs(I:RoomList()) do if self:Free(fid) then free[#free + 1] = fid end end
+    for i = 1, #free do
+        for j = i + 1, #free do
+            for _, c in ipairs(self:Combos({free[i], free[j]})) do
+                if c.id == comboId then pairsOf[#pairsOf + 1] = {free[i], free[j]} end
+            end
+        end
+    end
+    local bestId, bestParty, bestTotal
+    local open = self:OpenList()
+    for k = #open, 1, -1 do
+        local d = Dg.Get(open[k])
+        if d.size >= 2 then
+            for _, pair in ipairs(pairsOf) do
+                local party = {unpack(pair)}
+                while #party < d.size do                        -- who helps most takes each place left
+                    local rec = self:Recommended(d.id, party)[1]
+                    if not (rec and rec.free and rec.gain > 0) then break end
+                    party[#party + 1] = rec.id
+                end
+                local total = self:Chance(d.id, party)
+                if not bestTotal or total > bestTotal then bestId, bestParty, bestTotal = d.id, party, total end
+            end
+            if bestTotal and bestTotal >= 75 then break end
+        end
+    end
+    return bestId, bestParty
 end
 
 function Dg:Known(comboId) return (KH.db.dungeons.combos or {})[comboId] == true end
@@ -550,7 +613,7 @@ function Dg:Known(comboId) return (KH.db.dungeons.combos or {})[comboId] == true
 function Dg:Threats(id, opts)
     local d = Dg.Get(id)
     local list = {unpack(d.threats)}
-    if Opt(opts, "boss") and not d.raid and not d.call then list[#list + 1] = "boss" end
+    if Opt(opts, "boss") and not d.raid and not d.call and not d.quest then list[#list + 1] = "boss" end
     return list
 end
 
@@ -610,6 +673,7 @@ function Dg:Chance(id, party, opts)
         Add("gear", I:GearPower(fid), fid)
         if I:Get(fid).mastery == "veteran" then Add("veteran", R.veteran, fid) end
     end
+    for _, p in ipairs(I:FriendPairs(party)) do Add("bond", B.BONDS.points * p[3], p) end
     for _, c in ipairs(self:Combos(party)) do
         local pts = (c.points or 0) + ((c.undead and Has(d.threats, "undead")) and c.undead or 0)
             + ((c.boss and Opt(opts, "boss")) and c.boss or 0)
@@ -695,7 +759,7 @@ function Dg:Suggest(id, opts)
     local best, bestTotal, bestLevel = {}, -1e9, 1e9
     local pick = {}
     local function Try(start)
-        if #pick > 0 then
+        if #pick > 0 and (not d.quest or Has(pick, d.quest)) then
             local total = math.min(R.maxChance, (self:Chance(id, pick, opts)))
             local level = 0
             for _, fid in ipairs(pick) do level = level + I:Get(fid).level end
@@ -727,7 +791,7 @@ function Dg:Duration(id, party, opts)
         end
     end
     for _, c in ipairs(self:Combos(party)) do if c.short then cut = math.max(cut, c.short) end end
-    local long = (Opt(opts, "boss") and not Dg.Get(id).raid and not Dg.Get(id).call) and (1 + R.bossShort) or 1
+    local long = (Opt(opts, "boss") and not Dg.Get(id).raid and not Dg.Get(id).call and not Dg.Get(id).quest) and (1 + R.bossShort) or 1
     return Round(Dg.Get(id).hours * 3600 * (1 - cut) * long)
 end
 
@@ -830,6 +894,7 @@ function Dg:Send(id, party, opts)
     if d.raid and self:RaidLeft(id) > 0 then return false, "raidWeek" end
     if #party == 0 then return false, "empty" end
     if #party > d.size then return false, "full" end
+    if d.quest and not Has(party, d.quest) then return false, "quester" end
     local seen = {}
     for _, fid in ipairs(party) do
         if seen[fid] or not self:Free(fid) then return false, "busy", fid end
@@ -854,7 +919,7 @@ function Dg:Send(id, party, opts)
     for _, c in ipairs(self:Combos(party)) do combos[#combos + 1] = c.id end
     db.adventure = db.adventure or {}
     local N = B.NEWCOMER
-    if not d.raid and not d.call then db.dungeons.dry = (db.dungeons.dry or 0) + 1 end
+    if not d.raid and not d.call and not d.quest then db.dungeons.dry = (db.dungeons.dry or 0) + 1 end
     if ok then
         local rare = RareBonus(party)
         if d.raid then
@@ -878,7 +943,7 @@ function Dg:Send(id, party, opts)
             if d.call == "rescue" and Roll() < N.rescue * rare then newcomer = Newcomer("rescue", d.place) end
             if d.call == "escort" then caravan = true end
             if d.call == "recon" and B.PLACES[d.place].dungeon then scout = d.place end
-        else
+        elseif not d.quest then
             if Roll() < Dg.NewcomerChance(d.level) * rare then newcomer = Newcomer("dungeon", id) end
             if not newcomer and db.dungeons.dry >= N.guarantee then
                 -- the guarantee: a Rare the village does not have, of this dungeon first; with all of them, an insignia
@@ -927,6 +992,8 @@ function Dg:Send(id, party, opts)
     if d.call then
         trip.call = {kind = d.call, place = d.place}      -- the call is answered: its event leaves the Visitors
         KH.Events:Answer(id)
+    elseif d.quest then
+        trip.quest, trip.place = d.quest, d.place
     else
         trip.dungeon = id
     end
@@ -960,6 +1027,12 @@ function Dg:Collect(n)
         f.runs = (f.runs or 0) + 1
         ups[fid] = I:AddXP(fid, (trip.fxp or {})[fid] or 0)
     end
+    local bonds = I:AddBonds(trip.party)
+    if #bonds > 0 then trip.bonds = bonds end
+    if trip.quest and trip.ok and not I:Get(trip.quest).quest then
+        I:Get(trip.quest).quest = KH.Now()
+        KH.Journal:Mark(trip.quest, "quest")
+    end
     local back = trip.at + trip.time
     for _, fid in ipairs(trip.hurt or {}) do I:Get(fid).hurt = back + R.injuryHours * 3600 end
     local d = db.dungeons
@@ -992,7 +1065,7 @@ function Dg:Collect(n)
         d.done[trip.dungeon] = (d.done[trip.dungeon] or 0) + 1      -- each dungeon apart, for the achievements
     end
     if trip.call then d.calls = (d.calls or 0) + 1 end
-    if trip.dungeon or trip.call then
+    if trip.dungeon or trip.call or trip.quest then
         KH.Journal:Add(trip)
         -- what the group brought, for the result card: who went up, to which level, what was found
         trip.ups, trip.levels = ups, {}

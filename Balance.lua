@@ -491,6 +491,38 @@ B.COMBOS = {
     {id = "shotshield", a = {"aimed"}, b = {"shield"}, points = 10, boss = 10},
 }
 
+-- Friendship (Followers.lua; owner, 22/11): runs together for each level of the bond, chance points for each level and how
+-- much more a combo of two friends is worth for each level (a shorter road stops at shortMax)
+B.BONDS = {runs = {5, 15, 30}, points = 2, combo = 0.5, shortMax = 0.5}
+
+-- The personal mission (owner, 22/11), stage 1: from follower level `level`, one group to the place it comes from; the
+-- success tells its story (qs_<id>) and gives the trait. Places and peoples: only docs/historia-forever.md.
+B.QUEST = {level = 10, size = 3, hours = 2, threats = 2}
+B.QUESTS = {
+    mira = {place = "drowned", trait = {"likes", "ruins"}},
+    tobin = {place = "thanes", trait = {"lucky"}},
+    elda = {place = "excavation", trait = {"tough"}},
+    garrick = {place = "lordaeron", trait = {"likes", "crypt"}},
+    sela = {place = "kroldok", trait = {"swift"}},
+    bram = {place = "alcaz", trait = {"likes", "fortress"}},
+    lyra = {place = "zephras", trait = {"lucky"}},
+    hoderik = {place = "thanes", trait = {"swift"}},
+    aldric = {place = "lordaeron", trait = {"swift"}},
+    fizzwick = {place = "excavation", trait = {"likes", "cave"}},
+    tazu = {place = "drowned", trait = {"lucky"}},
+    elandor = {place = "alcaz", trait = {"likes", "ruins"}},
+    faelan = {place = "blackmaw", trait = {"swift"}},
+    corvo = {place = "alcaz", trait = {"likes", "ruins"}},
+    brakka = {place = "blackmaw", trait = {"lucky"}},
+    ilyanna = {place = "zephras", trait = {"tough"}},
+    hargrim = {place = "thanes", trait = {"likes", "cave"}},
+    shalendra = {place = "blackmaw", trait = {"likes", "ruins"}},
+}
+
+-- Training at the Inn (plan of 11/12): one follower of the Lodging at a time, for `hours`, up to `below` levels under the
+-- best of the village. It gives what `runs` dungeons of its own level would and costs `cost` hours of the Garden.
+B.TRAINING = {hours = 4, below = 5, runs = 2, cost = 1}
+
 -- The rules of a run (docs/masmorras.md §3, §6, §8 and §9)
 --   threat     points one uncountered threat takes          below/above  points per level the group is under/over it
 --   threatEarly  the first dungeons forgive more: up to that level a threat left takes only this much (owner, 19/11)

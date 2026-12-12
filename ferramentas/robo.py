@@ -85,7 +85,20 @@ function TURN(last)
             for _, w in ipairs(I:Workers(place)) do if not w.room then did((I:Work(w.id, place))) break end end
         end
     end
-    local holdRaid = false
+    -- training and personal missions (12/12)
+    if I.CanTrain then
+        for _, p in ipairs(B.JOBS.order) do                     -- who works and could learn stops to train
+            local w = I:Worker(p)
+            if w and not I:Training() and not I:InRoom(w) and I:State(w) == "home" and I:Get(w).level < I:TrainCap() then I:Rest(p) end
+        end
+        for _, fid in ipairs(I:List()) do if (I:CanTrain(fid)) then if did((with("training", function() return I:Train(fid) end))) then STATS.trained = (STATS.trained or 0) + 1 end end end
+        for _, fid in ipairs(I:RoomList()) do
+            if I:Quest(fid) == "open" and Dg:Free(fid) then
+                local party, total = Dg:Suggest("quest:" .. fid)
+                if #party > 0 and total >= 60 and V:Good("fish") >= Dg:Cost("quest:" .. fid, party) then did((Dg:Send("quest:" .. fid, party))) end
+            end
+        end
+    end
     for _, d in ipairs(Dg.LIST) do
         if d.raid and Dg:Open(d.id) and Dg:RaidLeft(d.id) <= 0 then
             local party, total = Dg:Suggest(d.id)

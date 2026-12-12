@@ -439,6 +439,12 @@ function UI:Tick()
     end
     local back = KH.Inn:Update()
     if back > 0 and KH.db.alerts then KH:Notify(KH.Say(back == 1 and "innBackOne" or "innBackMany", back)) end
+    local who, before, now = KH.Inn:FinishTraining()
+    if who then
+        local text = now > before and T("trainDone", T("fol_" .. who), now) or T("trainDoneSame", T("fol_" .. who))
+        if KH.db.alerts then KH:Notify(text) end
+        Notice(text)
+    end
     local built, level = KH.Village:Update()
     if built then
         local text = KH.Say("built", T("b_" .. built), level)

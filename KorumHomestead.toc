@@ -24,6 +24,7 @@ Village.lua
 Works.lua
 Journal.lua
 Dungeons.lua
+Followers.lua
 Adventure.lua
 Events.lua
 Achievements.lua

@@ -92,9 +92,15 @@ local function StateText(fid)
     if state == "away" then return T("folAway", KH.Duration(left))
     elseif state == "back" then return "|cff59d973" .. T("folBack") .. "|r"
     elseif state == "hurt" then return "|cffff7a6b" .. T("folHurt", KH.Duration(left)) .. "|r" end
+    if state == "training" then return "|cff40d9c4" .. T("folTraining", KH.Duration(left)) .. "|r" end
     local place = KH.Inn:Working(fid)
     if place then return T("folWork", P.BuildingName(place)) end
     return T("folHome")
+end
+
+local function InParty(party, fid)
+    for _, p in ipairs(party) do if p == fid then return true end end
+    return false
 end
 
 local function FollowerRow(parent, width)
@@ -178,6 +184,7 @@ local function BuildInn(win)
     s.back = Kit.Button(s.frame, 130, 28, "", function()
         local d = UI.innDungeon and Dg.Get(UI.innDungeon)
         UI.innFollower, UI.innDungeon, UI.innParty, UI.innOpts, UI.innWorkAt = nil, nil, nil, nil, nil
+        if d and d.quest then UI.innFollower = d.quest end              -- back to the sheet it came from
         if d and d.call then UI:Show("visitors") else UI:Refresh() end
     end)
     s.back:SetPoint("TOPLEFT", 0, -58)
@@ -308,6 +315,11 @@ local function BuildInn(win)
     s.rpage = Kit.Text(rank, 11, C.textSoft)
     s.rpage:SetPoint("BOTTOMLEFT", 80, 12)
 
+    s.rtrain = Kit.Text(rank, 11, C.textSoft, "RIGHT")              -- who is training now
+    s.rtrain:SetPoint("BOTTOMRIGHT", 0, 12)
+    s.rtrain:SetWidth(W - 150)
+    s.rtrain:SetWordWrap(false)
+
     -- the work tab (owner, 22/11): each building with a place of work, who works there and what it gives; a click on a
     -- place lists who could work there (UI.innWorkAt), anyone at home, in a room or in the Lodging
     local work = CreateFrame("Frame", nil, s.frame)
@@ -371,21 +383,38 @@ local function BuildInn(win)
     book.combosHead:SetPoint("TOPLEFT", 0, -TOP)
     book.combos = {}
     for k = 1, #KH.Balance.COMBOS do
-        local line = Kit.Text(book, 10, C.textSoft)
-        line:SetPoint("TOPLEFT", ((k - 1) % 2) * (W / 2), -TOP - 20 - math.floor((k - 1) / 2) * 40)
-        line:SetWidth(W / 2 - 12)
-        line:SetWordWrap(true)
-        book.combos[k] = line
+        -- a click opens a group that forms it (Dg:ComboRun)
+        local b = CreateFrame("Button", nil, book)
+        b:SetSize(W / 2 - 8, 38)
+        b:SetPoint("TOPLEFT", ((k - 1) % 2) * (W / 2 + 4), -TOP - 18 - math.floor((k - 1) / 2) * 41)
+        b.surface, b.outline = Kit.Rounded(b, 9, 1, 1, 1, 0.04, 0.05)
+        b.line = Kit.Text(b, 10, C.textSoft)
+        b.line:SetPoint("LEFT", 10, 0)
+        b.line:SetWidth(W / 2 - 28)
+        b.line:SetWordWrap(true)
+        b:SetScript("OnClick", function()
+            Kit.ClickSound()
+            local id, party = Dg:ComboRun(KH.Balance.COMBOS[k].id)
+            if id then UI.innDungeon, UI.innParty, UI.innOpts = id, party, nil else Notice(T("bookNoCombo")) end
+            UI:Refresh()
+        end)
+        book.combos[k] = b
     end
     book.trophiesHead = Kit.Text(book, 11, C.textMuted)
     book.trophiesHead:SetPoint("TOPLEFT", 0, -TOP - 190)
     book.trophies = {}
-    local ids = {}
-    for _, d in ipairs(Dg.LIST) do if KH.Balance.TROPHIES[d.id] then ids[#ids + 1] = d.id end end
-    for k, did in ipairs(ids) do
+    for k, d in ipairs(Dg.LIST) do                          -- every dungeon: what is left there; a click opens it
         local b = IconButton(book, 36)
-        b:SetPoint("TOPLEFT", ((k - 1) % 12) * 44, -TOP - 212 - math.floor((k - 1) / 12) * 44)
-        b.dungeon = did
+        b:SetPoint("TOPLEFT", ((k - 1) % 11) * 62 + 3, -TOP - 212 - math.floor((k - 1) / 11) * 64)
+        b.dungeon = d.id
+        b.count = Kit.Text(book, 10, C.textSoft, "CENTER")
+        b.count:SetPoint("TOP", b, "BOTTOM", 0, -3)
+        b:SetScript("OnClick", function()
+            if not Dg:Open(d.id) then Notice(Reason("closed")); return end
+            Kit.ClickSound()
+            UI.innDungeon, UI.innParty, UI.innOpts = d.id, Dg:Suggest(d.id), nil
+            UI:Refresh()
+        end)
         book.trophies[k] = b
     end
 
@@ -530,13 +559,14 @@ local function BuildInn(win)
     run.suggest:SetPoint("BOTTOMLEFT", 0, 0)
     run.send = Kit.Button(run, 220, 36, "", function()
         local name = Dg.Name(UI.innDungeon)                 -- a call leaves the list when the group leaves
-        local call = Dg.Get(UI.innDungeon).call
+        local call, quest = Dg.Get(UI.innDungeon).call, Dg.Get(UI.innDungeon).quest
         local ok, why, n = Dg:Send(UI.innDungeon, UI.innParty or {}, UI.innOpts)
         if ok then
             Notice(KH.Say("dgSent", name))
             -- back to where the group was picked from (owner, 20/11): the list of dungeons, or the Visitors for a call
             UI.innDungeon, UI.innParty, UI.innOpts = nil, nil, nil
             if call then UI:Show("visitors"); return end
+            if quest then UI.innFollower = quest; UI:Refresh(); return end
             UI.innTab = "dungeons"
         else
             Notice(why == "fish" and T("why_fishN", n) or Reason(why))
@@ -567,7 +597,7 @@ local function BuildInn(win)
     sheet.abs = {}
     for k = 1, 2 do
         local b = IconButton(sheet, 26)
-        b:SetPoint("TOPLEFT", 0, -184 - (k - 1) * 32)
+        b:SetPoint("TOPLEFT", 0, -182 - (k - 1) * 29)
         b.text = Kit.Text(sheet, 11, C.text)
         b.text:SetPoint("LEFT", b, "RIGHT", 8, 0)
         b.text:SetWidth(290)
@@ -575,11 +605,11 @@ local function BuildInn(win)
         sheet.abs[k] = b
     end
     sheet.traits = {}
-    for k = 1, 2 do
+    for k = 1, 3 do                                     -- its own, the one picked at Epic, the one of its mission
         local line = Kit.Text(sheet, 10, C.textSoft)
-        line:SetPoint("TOPLEFT", 0, -250 - (k - 1) * 28)
+        line:SetPoint("TOPLEFT", 0, -244 - (k - 1) * 20)
         line:SetWidth(334)
-        line:SetWordWrap(true)
+        line:SetWordWrap(false)
         sheet.traits[k] = line
     end
     sheet.gear = {}
@@ -633,12 +663,47 @@ local function BuildInn(win)
         b:SetPoint("TOPLEFT", (k - 1) * 169, -432)
         sheet.respec[k] = b
     end
+    -- who waits in the Lodging can train (Inn:Train); the button says why when it can not
+    sheet.train = Kit.Button(sheet, W - 340, 28, "", function()
+        local fid = UI.innFollower
+        local ok, why = In:Train(fid)
+        Notice(ok and T("trainStarted", FName(fid)) or Reason(why))
+        UI:Refresh()
+    end)
+    sheet.train:SetPoint("TOPLEFT", 340, -58)
+    local enter, leave = sheet.train:GetScript("OnEnter"), sheet.train:GetScript("OnLeave")
+    sheet.train:SetScript("OnEnter", function(frame)
+        if enter then enter(frame) end
+        if not UI.innFollower then return end
+        Tip(frame, T("trainH"), {T("trainTip", KH.Balance.TRAINING.below, KH.Number(In:TrainXP(UI.innFollower)))})
+    end)
+    sheet.train:SetScript("OnLeave", function(frame)
+        if leave then leave(frame) end
+        if GameTooltip then GameTooltip:Hide() end
+    end)
+    sheet.friends = Kit.Text(sheet, 10, C.textSoft)         -- the closest friends
+    sheet.friends:SetPoint("TOPLEFT", 340, -144)
+    sheet.friends:SetWidth(W - 340)
+    sheet.friends:SetWordWrap(true)
+    sheet.questHead = Kit.Text(sheet, 11, C.textMuted)      -- the personal mission: what it asks, then its story
+    sheet.questHead:SetPoint("TOPLEFT", 340, -178)
+    sheet.quest = Kit.Text(sheet, 10, C.textSoft)
+    sheet.quest:SetPoint("TOPLEFT", 340, -194)
+    sheet.quest:SetWidth(W - 340)
+    sheet.quest:SetWordWrap(true)
+    sheet.questGo = Kit.Button(sheet, 160, 24, "", function()
+        local fid = UI.innFollower
+        if not Dg:Free(fid) then Notice(T("questRoom", FName(fid))); return end
+        UI.innFollower, UI.innDungeon, UI.innParty, UI.innOpts = nil, "quest:" .. fid, {fid}, nil
+        UI:Refresh()
+    end)
+    sheet.questGo:SetPoint("TOPLEFT", 340, -226)
     sheet.journalHead = Kit.Text(sheet, 11, C.textMuted)
-    sheet.journalHead:SetPoint("TOPLEFT", 340, -184)
+    sheet.journalHead:SetPoint("TOPLEFT", 340, -260)
     sheet.journal = {}
-    for k = 1, 5 do
+    for k = 1, 3 do
         local line = Kit.Text(sheet, 10, C.textSoft)
-        line:SetPoint("TOPLEFT", 340, -204 - (k - 1) * 46)
+        line:SetPoint("TOPLEFT", 340, -277 - (k - 1) * 53)
         line:SetWidth(W - 340)
         line:SetWordWrap(true)
         sheet.journal[k] = line
@@ -716,7 +781,8 @@ local function BuildInn(win)
     local function ShowResult(trip)
         local card = rcard
         local odds = math.floor(Dg.Odds(trip.total or 0) + 0.5)
-        Kit.Fit(card.title, Dg.Name(trip.call and {call = trip.call.kind, place = trip.call.place} or trip.dungeon), 500)
+        Kit.Fit(card.title, Dg.Name(trip.call and {call = trip.call.kind, place = trip.call.place}
+            or (trip.quest and {quest = trip.quest, place = trip.place}) or trip.dungeon), 500)
         Kit.Fit(card.verdict, (trip.ok and "|cff59d973" or "|cffff7a6b") .. T(trip.ok and "resOk" or "resFail", odds) .. "|r", 500)
         Kit.Fit(card.reward, T("resReward", KH.Number(trip.coins or 0), KH.Number(trip.vxp or 0)), 500)
         local hurt = {}
@@ -748,10 +814,17 @@ local function BuildInn(win)
         for _, c in ipairs(trip.fresh or {}) do found[#found + 1] = T("resCombo", T("cb_" .. c), T("cbd_" .. c)) end
         if trip.caravan then found[#found + 1] = T("j_caravan") end
         if trip.scout then found[#found + 1] = T("j_scout", T("dg_" .. trip.scout)) end
+        for k = 1, math.min(2, #(trip.bonds or {})) do
+            local p = trip.bonds[k]
+            found[#found + 1] = T("resBond", FName(p[1]), FName(p[2]), p[3])
+        end
         card.found:ClearAllPoints()
         card.found:SetPoint("TOP", 0, -92 - math.min(#trip.party, 6) * 28 - 8)
         card.found:SetText(#found > 0 and ("|cffffd24d" .. T("resFound") .. "|r " .. table.concat(found, " · "))
             or ("|cff757a87" .. T("resNothing") .. "|r"))
+        if trip.quest and trip.ok then                      -- its story, then what was found
+            card.found:SetText(T("qs_" .. trip.quest) .. (#found > 0 and ("\n\n" .. card.found:GetText()) or ""))
+        end
         card.ok:SetLabel(#Dg.results > 1 and T("resNext", #Dg.results - 1) or T("resClose"))
     end
 
@@ -810,7 +883,8 @@ local function BuildInn(win)
                 local lit = In:State(fid) == "back"
                 row.outline:SetColor(lit and C.accent[1] or 1, lit and C.accent[2] or 1, lit and C.accent[3] or 1, lit and 0.55 or 0.06)
                 local q, ok = In:NextQuality(fid)
-                row.right:SetText(q and ok and ("|cff40d9c4" .. T("folCanPromote", T("q_" .. q)) .. "|r") or T("folOpen"))
+                row.right:SetText(q and ok and ("|cff40d9c4" .. T("folCanPromote", T("q_" .. q)) .. "|r")
+                    or (In:Quest(fid) == "open" and ("|cffffd24d" .. T("questReady") .. "|r")) or T("folOpen"))
             end
         end
         local nextDef = KH.Balance.FOLLOWERS[V:Level("inn") + 1]
@@ -944,6 +1018,8 @@ local function BuildInn(win)
             end
         end
         s.rpage:SetText(UI.innRank .. " / " .. pages)
+        local training, left = In:Training()
+        Kit.Fit(s.rtrain, training and T("trainBusyB", FName(training.id), KH.Duration(left)) or "", W - 150)
         s.rprev:SetEnabledState(UI.innRank > 1)
         s.rnext:SetEnabledState(UI.innRank < pages)
         s.action:Hide()
@@ -997,12 +1073,13 @@ local function BuildInn(win)
         for i = #party, 1, -1 do if not Dg:Free(party[i]) then table.remove(party, i) end end
         UI.innParty = party
         s.head:SetText(Dg.Name(d))
-        if d.call then s.sub:SetText(T(d.size == 1 and "callS1" or "callS", d.size))
+        if d.quest then s.sub:SetText(T("questS", T("pl_" .. d.place), d.size, FName(d.quest)))
+        elseif d.call then s.sub:SetText(T(d.size == 1 and "callS1" or "callS", d.size))
         else s.sub:SetText(T(d.size == 1 and "runS1" or "runS", d.size)) end
         run.meta:SetText(T(d.size == 1 and "dgMeta1" or "dgMeta", d.level, d.size, KH.Duration(Dg:Duration(id, party))) .. "  ·  " .. T("env_" .. d.env)
             .. (Dg:Daily() == id and ("  ·  |cff40d9c4" .. T("dgDaily") .. "|r") or ""))
         local opts = UI.innOpts or {}
-        if d.raid or d.call then opts.boss = nil end
+        if d.raid or d.call or d.quest then opts.boss = nil end
         for _, key in ipairs({"potion", "food"}) do
             if opts[key] and V:Good(opts[key]) < 1 then opts[key] = nil end
         end
@@ -1109,6 +1186,7 @@ local function BuildInn(win)
                 elseif p[1] == "trait" then what = T("partTrait", FName(p[3]))
                 elseif p[1] == "gear" then what = T("partGear", FName(p[3]))
                 elseif p[1] == "veteran" then what = T("partVeteran", FName(p[3]))
+                elseif p[1] == "bond" then what = T("partBond", FName(p[3][1]), FName(p[3][2]))
                 elseif p[1] == "combo" then what = T("partCombo", T("cb_" .. p[3]))
                 elseif p[1] == "missing" then what = p[3] == 1 and T("partMissingOne") or T("partMissing", p[3])
                 elseif p[1] == "more" then what = T("partMore", p[3])
@@ -1121,6 +1199,7 @@ local function BuildInn(win)
         local combos = Dg:Combos(party)
         if combos[1] then
             run.combo:SetText(Dg:Known(combos[1].id) and T("runCombo", T("cb_" .. combos[1].id) .. " · " .. T("cbd_" .. combos[1].id))
+                .. (combos[1].bond and (" · |cff59d973" .. T("comboBond", KH.Balance.BONDS.combo * combos[1].bond * 100) .. "|r") or "")
                 or T("runComboUnknown"))
         else
             run.combo:SetText("")
@@ -1129,10 +1208,12 @@ local function BuildInn(win)
         run.opts[1]:SetLabel(T("runPotion", opts.potion and (T("good_" .. opts.potion) .. " |cff59d973+" .. R.potion .. "%|r") or T("runNone")))
         run.opts[2]:SetLabel(T("runFood", opts.food and (T("good_" .. opts.food) .. " |cff59d973+" .. R.food .. "%|r") or T("runNone")))
         run.opts[3]:SetLabel(T("runBoss", opts.boss and T("runBossOn") or T("runBossOff")))
-        run.opts[3]:SetShown(not d.raid and not d.call)
+        run.opts[3]:SetShown(not d.raid and not d.call and not d.quest)
         local who, gain = Dg:LodgeHint(id, party, opts)
         run.lodge:SetText(who and T("runLodge", FName(who), gain) or "")
-        if d.raid and Dg:RaidLeft(id) > 0 then
+        if d.quest and #party > 0 and not InParty(party, d.quest) then
+            run.reward:SetText(T("questMust", FName(d.quest)))
+        elseif d.raid and Dg:RaidLeft(id) > 0 then
             run.reward:SetText(T("dgRaid") .. " · " .. T("dgRaidLeft", KH.Duration(Dg:RaidLeft(id))))
         elseif #party > 0 then
             local coins, vxp = Dg:Reward(id, party, total, nil, opts)
@@ -1145,7 +1226,8 @@ local function BuildInn(win)
         run.suggest:SetLabel(T("runSuggest"))
         run.send:SetLabel(T("runSend"))
         run.send:SetStyle("primary")
-        run.send:SetEnabledState(#party > 0 and not (d.raid and Dg:RaidLeft(id) > 0))
+        run.send:SetEnabledState(#party > 0 and not (d.raid and Dg:RaidLeft(id) > 0)
+            and (not d.quest or InParty(party, d.quest)))
         s.action:Hide()
         s.note:SetText("")
     end
@@ -1178,7 +1260,7 @@ local function BuildInn(win)
         for k, line in ipairs(sheet.traits) do
             if traits[k] then
                 local label, desc = TraitText(traits[k])
-                line:SetText(label .. ": |cffa8adb8" .. desc .. "|r")
+                Kit.Fit(line, label .. ": |cffa8adb8" .. desc .. "|r", 334)
             else
                 line:SetText("")
             end
@@ -1233,6 +1315,37 @@ local function BuildInn(win)
         sheet.respec[1]:SetLabel(T("respecAbility", KH.Number(cost)))
         sheet.respec[2]:SetShown(f.trait ~= nil)
         sheet.respec[2]:SetLabel(T("respecTrait", KH.Number(cost)))
+        -- the closest friends: the level of each one, or how far the first friendship is
+        local friends = {}
+        for k, x in ipairs(In:Friends(fid)) do
+            if k <= 3 then
+                friends[k] = x.level > 0 and T("friendOf", FName(x.id), x.level)
+                    or ("|cff757a87" .. T("friendNext", FName(x.id), x.runs, x.next) .. "|r")
+            end
+        end
+        sheet.friends:SetText(#friends > 0 and T("friendsH", table.concat(friends, " · "))
+            or ("|cff757a87" .. T("friendsNone", KH.Balance.BONDS.runs[1]) .. "|r"))
+        local Q = KH.Balance.QUEST
+        local quest = In:Quest(fid)
+        sheet.questHead:SetText(T("questH"))
+        if quest == "done" then sheet.quest:SetText(T("qs_" .. fid))
+        elseif quest == "away" then sheet.quest:SetText(T("questAway", FName(fid)))
+        elseif quest == "locked" then sheet.quest:SetText("|cff757a87" .. T("questLocked", Q.level, FName(fid)) .. "|r")
+        else sheet.quest:SetText(T("questOpen", FName(fid), T("pl_" .. KH.Balance.QUESTS[fid].place), Q.size)) end
+        sheet.questGo:SetShown(quest == "open")
+        sheet.questGo:SetLabel(T("questGo"))
+        sheet.questGo:SetStyle("primary")
+        -- training, for who waits in the Lodging
+        local training, left = In:Training()
+        local can, why = In:CanTrain(fid)
+        sheet.train:SetShown(not In:InRoom(fid) and f.level < KH.Balance.FOLLOWER.maxLevel)
+        if training and training.id == fid then sheet.train:SetLabel(T("trainNow", KH.Duration(left)))
+        elseif training then sheet.train:SetLabel(T("trainBusyB", FName(training.id), KH.Duration(left)))
+        elseif In:Working(fid) then sheet.train:SetLabel(T("trainWorks", BuildingName(In:Working(fid))))
+        elseif why == "trainCap" then sheet.train:SetLabel(T("trainCapB", In:TrainCap()))
+        else sheet.train:SetLabel(T("trainB", KH.Duration(KH.Balance.TRAINING.hours * 3600), KH.Number(In:TrainCost()))) end
+        sheet.train:SetEnabledState(can)
+        sheet.train:SetStyle(can and "primary" or "quiet")
         sheet.journalHead:SetText(T("journalH"))
         local entries = KH.Journal:For(fid)
         for k, line in ipairs(sheet.journal) do
@@ -1254,7 +1367,7 @@ local function BuildInn(win)
         s.head:SetText(T("bookH")); s.sub:SetText(T("bookS"))
         local known = 0
         for k, c in ipairs(KH.Balance.COMBOS) do
-            local line = book.combos[k]
+            local line = book.combos[k].line
             if Dg:Known(c.id) then
                 known = known + 1
                 line:SetText("|cff40d9c4" .. T("cb_" .. c.id) .. "|r  " .. T("cbd_" .. c.id))
@@ -1263,19 +1376,27 @@ local function BuildInn(win)
             end
         end
         book.combosHead:SetText(T("bookCombos", known, #KH.Balance.COMBOS))
-        local got = 0
-        local trophies = KH.db.dungeons.trophies or {}
+        local went, got, pieces = 0, 0, 0
         for _, b in ipairs(book.trophies) do
+            local d = Dg.Get(b.dungeon)
             local item = KH.Balance.TROPHIES[b.dungeon]
-            local have = (trophies[b.dungeon] or 0) > 0
-            if have then got = got + 1 end
-            b.tex:SetTexture(D.Icon(item))
-            b.tex:SetAlpha(have and 1 or 0.25)
-            if b.tex.SetDesaturated then b.tex:SetDesaturated(not have) end
-            b:SetScript("OnEnter", function(self) Tip(self, have and D.Name(item) or T("bookUnknown"), {T("dg_" .. b.dungeon)}) end)
+            local ran, trophy, have, total = Dg:Progress(b.dungeon)
+            if ran then went = went + 1 end
+            if trophy then got = got + 1 end
+            if item then pieces = pieces + 1; b.tex:SetTexture(D.Icon(item)) else b.tex:SetTexture(ICONS .. "inv_misc_map_01") end
+            b.tex:SetAlpha(have == total and 1 or (Dg:Open(b.dungeon) and 0.5 or 0.2))
+            if b.tex.SetDesaturated then b.tex:SetDesaturated(have < total) end
+            b.count:SetText((have == total and "|cff59d973" or "|cffa8adb8") .. T("bookOf", have, total) .. "|r")
+            b:SetScript("OnEnter", function(self)
+                local lines = {T("folLevel", d.level), T(ran and "bookRan" or "bookNotRan")}
+                if trophy then lines[#lines + 1] = T("bookTrophyGot", D.Name(item) or "")
+                elseif item then lines[#lines + 1] = T("bookTrophyLeft")
+                else lines[#lines + 1] = T("bookTrophyNone") end
+                Tip(self, T("dg_" .. b.dungeon), lines)
+            end)
             b:Show()
         end
-        book.trophiesHead:SetText(T("bookTrophies", got, #book.trophies))
+        book.trophiesHead:SetText(T("bookDungeons", went, #book.trophies) .. "  ·  " .. T("bookTrophies", got, pieces))
         s.action:Hide()
         s.note:SetText("")
     end
@@ -1295,6 +1416,7 @@ local function BuildInn(win)
         self.back:SetShown(inner)
         self.back:SetLabel(view == "sheet" and T("backFollowers") or (view == "workAt" and T("backWork") or T("backDungeons")))
         if view == "run" and Dg.Get(UI.innDungeon).call then self.back:SetLabel(T("backCalls")) end
+        if view == "run" and Dg.Get(UI.innDungeon).quest then self.back:SetLabel(T("backSheet")) end
         if inner then self.tabs:Hide() end
         self.tabHint:SetShown(view == "list" or view == "dungeons" or view == "ranking" or view == "work")
         self.book:SetShown(view == "book")

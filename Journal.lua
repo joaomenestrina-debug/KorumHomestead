@@ -36,7 +36,8 @@ function J:Add(trip)
     db.journal = db.journal or {}
     local entry = {at = trip.at + trip.time, d = trip.dungeon, call = trip.call, ok = trip.ok, party = trip.party,
         by = trip.counters, open = trip.open, hurt = trip.hurt, drops = trip.drops, combos = trip.combos, total = trip.total,
-        new = trip.newcomer, welcome = trip.welcome, named = trip.named, caravan = trip.caravan, scout = trip.scout}
+        new = trip.newcomer, welcome = trip.welcome, named = trip.named, caravan = trip.caravan, scout = trip.scout,
+        quest = trip.quest, place = trip.place, bond = trip.bonds and trip.bonds[1] or nil}
     table.insert(db.journal, entry)
     while #db.journal > B.JOURNAL.keep do table.remove(db.journal, 1) end
     for _, fid in ipairs(trip.party) do
@@ -56,6 +57,11 @@ function J:Lines(e)
     local first
     if e.call then
         first = T(#e.party == 1 and "j_call1" or "j_callN", Names(e.party), T("j_call_" .. e.call.kind), T("pl_" .. e.call.place))
+    elseif e.quest then
+        first = T(#e.party == 1 and "j_quest1" or "j_questN", Names(e.party), T("pl_" .. e.place), T("fol_" .. e.quest))
+        local second = e.ok and T("j_questOk", T("fol_" .. e.quest)) or T("j_fail")
+        if e.bond then second = second .. " " .. T("j_bond", T("fol_" .. e.bond[1]), T("fol_" .. e.bond[2]), e.bond[3]) end
+        return {first, second}
     else
         first = T(#e.party == 1 and "j_went1" or "j_wentN", Names(e.party), T("dg_" .. e.d))
     end
@@ -79,6 +85,7 @@ function J:Lines(e)
     if e.named then second = second .. " " .. T("j_named", T("good_" .. e.named)) end
     if e.caravan then second = second .. " " .. T("j_caravan") end
     if e.scout then second = second .. " " .. T("j_scout", T("dg_" .. e.scout)) end
+    if e.bond then second = second .. " " .. T("j_bond", T("fol_" .. e.bond[1]), T("fol_" .. e.bond[2]), e.bond[3]) end
     return {first, second}
 end
 

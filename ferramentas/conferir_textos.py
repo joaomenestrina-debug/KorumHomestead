@@ -4,6 +4,8 @@ A text with a fixed width and no wrap is cut by the game ("..."), so it can not 
 
     python ferramentas/conferir_textos.py          (the scenes of simulador_ui.py and the extra ones, in ptBR and English)
     python ferramentas/conferir_textos.py PASTA    (the same, keeping the pictures of the extra scenes in PASTA)
+    ... --so missao,livro     only the extra scenes whose names start with one of these (while working on a screen; the
+                              check before installing or packaging runs them all)
 """
 import pathlib
 import sys
@@ -163,6 +165,7 @@ def both(path, locale, setup, view, **kw):
 
 S.window = both
 
+ONLY = ()
 FOLLOWERS = ("mira", "tobin", "elda", "garrick", "sela", "bram")
 BUILDINGS = ("hall", "garden", "barn", "market", "mine", "pond", "workshop", "inn")
 ALL = "{'mira', 'tobin', 'elda', 'garrick', 'sela', 'bram'}"
@@ -181,6 +184,8 @@ def extras(out):
             "for _, r in ipairs(NS.Workshop.RECIPES) do NS.db.goods[r.id] = 99 end; NS.Orders:Ensure()")
 
     def scene(name, view, before="", setup=rich, **kw):
+        if ONLY and not name.startswith(ONLY):
+            return
         S.window(out / f"x-{name}.png", "ptBR", setup, view, before_view=full + "; " + before, **kw)
 
     for view in ("village", "hall", "garden", "barn", "orders", "mine", "pond", "workshop", "inn", "settings", "guide"):
@@ -306,6 +311,26 @@ def extras(out):
           "NS.Rand = function() return 1 end; assert(NS.Dungeons:Send(e.def.id, {'mira', 'tobin', 'elda'})); NS.Rand = nil; " + home)
     scene("resultado-escolta", "inn", found + "local e = NS.Events:Spawn('call'); e.def.call, e.def.place, e.def.size, e.def.mult = 'escort', 'excavation', 2, 1.5; "
           "NS.Rand = function() return 1 end; assert(NS.Dungeons:Send(e.def.id, {'mira', 'tobin'})); NS.Rand = nil; " + home)
+    # the life of the followers: each personal mission (open, its group, its story), training, friendships and the Book
+    life = found + ("for i, a in ipairs(NS.Inn:List()) do for j, b in ipairs(NS.Inn:List()) do if i < j then "
+                    "local x, y = a, b; if NS.Inn.Def(a).index > NS.Inn.Def(b).index then x, y = b, a end; "
+                    "NS.db.bonds = NS.db.bonds or {}; NS.db.bonds[x .. '|' .. y] = 30 end end end; ")
+    for fid in [*FOLLOWERS, *NEW]:
+        scene(f"missao-{fid}", "inn", life + f"NS.UI.innFollower = '{fid}'")
+        scene(f"missao-{fid}-grupo", "inn", life + f"NS.UI.innDungeon = 'quest:{fid}'; NS.UI.innParty = {{'{fid}'}}")
+        room = f"if not NS.Inn:InRoom('{fid}') then assert(NS.Inn:Swap('bram', '{fid}')) end; "
+        win = f"NS.Rand = function() return 1 end; assert(NS.Dungeons:Send('quest:{fid}', {{'{fid}', 'garrick' ~= '{fid}' and 'garrick' or 'elda', 'mira' ~= '{fid}' and 'mira' or 'tobin'}})); NS.Rand = nil; "
+        scene(f"missao-{fid}-resultado", "inn", life + room + win + home)
+        scene(f"missao-{fid}-feita", "inn", life + room + win + home + f"; KEEP_RESULTS = nil; NS.Dungeons.results = {{}}; NS.UI.innFollower = '{fid}'")
+    scene("missao-falta-quem", "inn", life + "NS.UI.innDungeon = 'quest:mira'; NS.UI.innParty = {'tobin'}")
+    low = life + "for _, i in ipairs(NS.Inn:List()) do if not NS.Inn:InRoom(i) then NS.Inn:Get(i).level = 9 end end; "
+    scene("treino-pode", "inn", low + "NS.UI.innFollower = 'aldric'")
+    scene("treino-ele", "inn", low + "NS.Inn:Train('aldric'); NS.UI.innFollower = 'aldric'")
+    scene("treino-outro", "inn", low + "NS.Inn:Train('shalendra'); NS.UI.innFollower = 'aldric'")
+    scene("treino-trabalha", "inn", low + "NS.Inn:Work('aldric', 'workshop'); NS.UI.innFollower = 'aldric'")
+    scene("treino-teto", "inn", low + "NS.Inn:Get('aldric').level = 25; NS.UI.innFollower = 'aldric'")
+    scene("treino-ranking", "inn", low + "NS.Inn:Train('shalendra'); NS.UI.innTab = 'ranking'")
+    scene("livro-metade", "inn", life + "NS.db.dungeons.done = {ragefire = 1, thanes = 2, onyxia = 1}; NS.db.dungeons.trophies = {ragefire = 1}; NS.UI.innTab = 'book'")
     # the reminder of a flight or a queue: nothing waiting, and the longest lines (a call, the Barn, the orders)
     busy = (full + "; NS.db.buildings.inn = 7; local e = NS.Events:Spawn('call'); e.def.call, e.def.place = 'recon', 'excavation'; "
             "NS.Events:Spawn('merchant')")
@@ -347,7 +372,12 @@ def extras(out):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     with tempfile.TemporaryDirectory() as out:
-        S.homestead(pathlib.Path(out))
+        if "--so" in sys.argv:
+            at = sys.argv.index("--so")
+            ONLY = tuple(sys.argv[at + 1].split(","))
+            del sys.argv[at:at + 2]
+        else:
+            S.homestead(pathlib.Path(out))
         extras(pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(out))
     for p in sorted(set(problems)):
         print(p)
