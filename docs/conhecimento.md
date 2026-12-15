@@ -50,7 +50,7 @@ Tudo corre pelo relógio, mesmo com o jogo fechado. Addon independente, Lua 5.1,
 | **Aventura** | chefe do personagem inspira seguidores; raide dá Insígnia Épica; zona visitada chama mais; lembrete pequeno no voo e na fila | `masmorras.md` §12 |
 | **Conquistas** | 55 em 9 categorias, todas visíveis com o que pedem e quanto falta; pontos; cartão ao conseguir; Mestre do Homestead pede todas | `Achievements.lua` |
 | **Personagens** | 5 vozes comentam os avisos (Intendente, Capataz, Escrivão, Mordomo, Conselheira), com retratos e falas EN/ptBR variadas; o Intendente ensina os primeiros passos; o Mordomo anuncia cada versão nas Novidades; desligável | [`personagens.md`](personagens.md) |
-| **Resto** | Novidades, "Enquanto você esteve fora", Guia, Ajustes, ícone na tela com aviso, botão do minimapa, zoom 60–150%, Véu de Inverno, ptBR/EN; dez decorações no mapa, compradas na Sede; a vila inteira é calçada, com meio-fio, em grama e neve (A9c) | — |
+| **Resto** | Novidades, "Enquanto você esteve fora", Guia, Ajustes, ícone na tela com aviso, botão do minimapa, zoom 60–150%, Véu de Inverno, ptBR/EN; dez decorações no mapa, compradas na Sede; a vila inteira é calçada, com meio-fio, em grama e neve (A9c); 12 pares de ícones prontos para a navegação lateral da 2.4 (A12) | — |
 
 ## 4. Regras de texto
 
@@ -120,4 +120,5 @@ S5 confirmadas (22/11); cinco personagens no lugar de um prefeito (22/11); masmo
 | 20 | Social na guilda ("Lendário encontrado!", ver a vila dos outros) | Claude | testar mensagens de addon no Forever | depois |
 | 21 | Atributos do personagem, temporadas, mais festas, som e animação | Claude | — | depois |
 | 22 | **Balanço:** masmorras como maior fonte de XP, Oficina como maior fonte de ouro ([`economia.md`](economia.md) §7) | Claude | — | ✅ 12/12, no formato do [plano](plano-balanceamento.md) |
+| 23 | Ícones do menu lateral da 2.4 ([`tarefas/A12.md`](tarefas/A12.md)) | Codex | modelos 1 e 5 aprovados | ✅ 12 ícones coloridos e 12 cinza em `arquivo/arte_v12/`; PR para `claude/masmorras` aguarda análise |
 | sempre | Conteúdo novo do Forever (masmorras, chamados, seguidores) quando aparecer no Wowhead | Claude | o jogo | contínuo |
