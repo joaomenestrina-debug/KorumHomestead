@@ -697,6 +697,16 @@ function Dg:Free(fid)
     return I:InRoom(fid) and I:State(fid) == "home" and not I:Working(fid)
 end
 
+-- the personal mission was chosen on the sheet: a follower who works leaves the work to go (the player asked for this one).
+-- Returns true and the place it left; or false and why not: "lodged" (not in a room), "away", "hurt", "training"
+function Dg:ReadyForQuest(fid)
+    local state = I:InRoom(fid) and I:State(fid) or "lodged"          -- the reasons are texts of their own (questNot_*)
+    if state ~= "home" then return false, state == "back" and "away" or state end
+    local place = I:Working(fid)
+    if place then I:Rest(place) end
+    return true, place
+end
+
 function Dg:Recommended(id, party, opts)
     party = party or {}
     local d = Dg.Get(id)

@@ -83,6 +83,25 @@ class PersonalMission(Base):
         self.assertEqual(self.ev("select(2, NS.Dungeons:Send('quest:mira', {'tobin'}))"), "quester")
         self.assertTrue(self.ev("(function() for _, f in ipairs(NS.Dungeons:Suggest('quest:mira')) do if f == 'mira' then return true end end end)()"))
 
+    def test_a_follower_at_work_leaves_it_to_go_and_the_sheet_says_where_it_works(self):
+        self.lua.execute("NS.Inn:Move('mira', true); assert(NS.Inn:Work('mira', 'market'))")
+        self.open("inn")
+        self.lua.execute("NS.UI.innTab = 'followers'; NS.UI.innFollower = 'mira'; NS.UI:Refresh()")
+        self.assertIn("Working: Market", self.ev("NS.UI.screens.inn.sheet.state:GetText()"))
+        self.press("NS.UI.screens.inn.sheet.questGo")
+        self.assertIsNone(self.ev("NS.Inn:Working('mira')"))
+        self.assertEqual(self.ev("NS.UI.innDungeon"), "quest:mira")
+        self.assertTrue(self.ev("(NS.Dungeons:Send('quest:mira', {'mira'}))"))
+
+    def test_a_follower_who_cannot_go_is_told_why(self):
+        self.lua.execute("for _, id in ipairs(NS.Inn:RoomList()) do if id == 'mira' then NS.Inn:Move('mira', false) end end")
+        self.assertEqual(self.ev("select(2, NS.Dungeons:ReadyForQuest('mira'))"), "lodged")
+        self.lua.execute("NS.Inn:Move('mira', true); NS.Inn:Get('mira').hurt = NS.Now() + 600")
+        self.assertEqual(self.ev("select(2, NS.Dungeons:ReadyForQuest('mira'))"), "hurt")
+        for lang in ("enUS", "ptBR"):
+            for why in ("lodged", "away", "hurt", "training"):
+                self.assertTrue(self.ev(f"NS.L.{lang}.questNot_{why} ~= nil"), (lang, why))
+
     def test_the_success_tells_the_story_and_gives_the_trait_once(self):
         self.lua.execute("assert(NS.Dungeons:Send('quest:mira', {'mira', 'bram'}))")
         self.assertEqual(self.ev("NS.Inn:Quest('mira')"), "away")

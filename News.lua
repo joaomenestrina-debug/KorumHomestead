@@ -25,6 +25,7 @@ KH.NEWS = {
     {id = 7, version = "2.2.0"},
     {id = 8, version = "2.3.0"},
     {id = 9, version = "2.3.0"},
+    {id = 10, version = "2.3.0"},
 }
 
 function KH.LatestNews()

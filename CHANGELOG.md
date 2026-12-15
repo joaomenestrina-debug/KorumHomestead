@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0-alpha3
+- The personal mission no longer stops on "has to be in a room and free": a follower at work leaves it to go, the screen says why when someone cannot go, and the sheet shows where each one works.
+
+### Em português
+- A missão pessoal não trava mais em "precisa estar num quarto e livre": quem está trabalhando sai do trabalho para ir, a tela explica quando alguém não pode ir, e a ficha mostra onde cada um trabalha.
+
 ## 2.3.0-alpha2
 - The Workshop opens at Hall 3 (Village 12) and the Inn at Hall 4 (Village 20), earlier than before.
 - New balance: dungeons give four times the Village XP, crafting and the item orders pay much more, and herb orders pay a little less. Orders already open keep their price.

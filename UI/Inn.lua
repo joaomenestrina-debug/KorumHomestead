@@ -94,7 +94,7 @@ local function StateText(fid)
     elseif state == "hurt" then return "|cffff7a6b" .. T("folHurt", KH.Duration(left)) .. "|r" end
     if state == "training" then return "|cff40d9c4" .. T("folTraining", KH.Duration(left)) .. "|r" end
     local place = KH.Inn:Working(fid)
-    if place then return T("folWork", P.BuildingName(place)) end
+    if place then return "|cffe6c35c" .. T("folWork", P.BuildingName(place)) .. "|r" end     -- in gold: it does not go out
     return T("folHome")
 end
 
@@ -693,7 +693,9 @@ local function BuildInn(win)
     sheet.quest:SetWordWrap(true)
     sheet.questGo = Kit.Button(sheet, 160, 24, "", function()
         local fid = UI.innFollower
-        if not Dg:Free(fid) then Notice(T("questRoom", FName(fid))); return end
+        local ready, why = Dg:ReadyForQuest(fid)
+        if not ready then Notice(T("questNot_" .. why, FName(fid))); return end
+        if why then Notice(T("questLeftWork", FName(fid), T("b_" .. why))) end
         UI.innFollower, UI.innDungeon, UI.innParty, UI.innOpts = nil, "quest:" .. fid, {fid}, nil
         UI:Refresh()
     end)
