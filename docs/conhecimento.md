@@ -120,5 +120,5 @@ S5 confirmadas (22/11); cinco personagens no lugar de um prefeito (22/11); masmo
 | 20 | Social na guilda ("Lendário encontrado!", ver a vila dos outros) | Claude | testar mensagens de addon no Forever | depois |
 | 21 | Atributos do personagem, temporadas, mais festas, som e animação | Claude | — | depois |
 | 22 | **Balanço:** masmorras como maior fonte de XP, Oficina como maior fonte de ouro ([`economia.md`](economia.md) §7) | Claude | — | ✅ 12/12, no formato do [plano](plano-balanceamento.md) |
-| 23 | Ícones do menu lateral da 2.4 ([`tarefas/A12.md`](tarefas/A12.md)) | Codex | modelos 1 e 5 aprovados | ✅ 12 ícones coloridos e 12 cinza em `arquivo/arte_v12/`; PR #30 aguarda análise |
+| 23 | Ícones do menu lateral da 2.4 ([`tarefas/A12.md`](tarefas/A12.md)) | Codex | modelos 1 e 5 aprovados | ✅ 12 ícones coloridos e 12 cinza em `arquivo/arte_v12/`; integrada em 14/12 (PR #30); entra no jogo na etapa I1 da 2.4 |
 | sempre | Conteúdo novo do Forever (masmorras, chamados, seguidores) quando aparecer no Wowhead | Claude | o jogo | contínuo |
