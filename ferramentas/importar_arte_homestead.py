@@ -19,6 +19,7 @@ OUT = ROOT / "Media" / "Village"
 LOGO = ROOT / "Media" / "logo.tga"
 
 BUILDINGS = ["hall", "garden", "barn", "market", "mine", "pond", "workshop", "inn"]
+NAV = ["today", "map", "garden", "mine", "pond", "workshop", "market", "barn", "dungeons", "book", "achievements", "settings"]
 DECOR = ["flowers", "lamp", "bench", "well", "banner", "statue", "fountain", "oak", "windmill", "clock"]
 # the goods (ore, fish, potions, meals, tools) use the icons of items of the game, not drawings
 NAMES = (["map", "works", "lot", "logo"]
@@ -31,7 +32,9 @@ NAMES = (["map", "works", "lot", "logo"]
          + [f"ach_{c}" for c in ("village", "garden", "buildings", "market", "workshop", "followers", "dungeons", "visitors", "final")]
          + ["steward", "foreman", "clerk", "butler", "advisor"]
          # the decorations the player buys for the map (arte_v8, A9)
-         + [f"deco_{d}" for d in DECOR])
+         + [f"deco_{d}" for d in DECOR]
+         # the side menu of the window (arte_v12, A12): each place coloured, and grey when it is not the one open
+         + [f"nav_{n}{off}" for n in NAV for off in ("", "_off")])
 KEEP_WHOLE = {"map", "map_winter", "works"}
 # the logo shows at 24-44 px: the 32 px pixel drawing reads there, the detailed high-resolution one turns to mush
 OLD_GRID = {"logo": "arte_v3"}
@@ -40,6 +43,7 @@ SIZE = {"map": 1024, "map_winter": 1024, "logo": 64, "visitor_merchant": 128, "v
         **{f"follower{i}": 128 for i in range(1, 19)},
         **{f"ach_{c}": 64 for c in ("village", "garden", "buildings", "market", "workshop", "followers", "dungeons", "visitors", "final")},
         **{f"deco_{d}": 128 for d in DECOR},
+        **{f"nav_{n}{off}": 64 for n in NAV for off in ("", "_off")},
         **{who: 128 for who in ("steward", "foreman", "clerk", "butler", "advisor")}}           # one piece by nature: nothing is a stray pixel there
 
 

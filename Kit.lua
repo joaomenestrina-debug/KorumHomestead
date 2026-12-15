@@ -503,15 +503,75 @@ function Kit.Float(anchor, text, color, direction, size)
 end
 
 -- ----------------------------------------------------------------------------
--- The window: a quiet header, text tabs with a thin underline, one content area (no scrolling)
--- spec: name, width, height, title, logo, tabs = {{id, name}}, onSelect(id), closeTip()
+-- The window (2.4): the side menu on the left, a quiet header and one content area on the right (no scrolling)
+-- spec: name, width, height, title, logo, rail (its width), onSelect(id), closeTip()
+-- Whoever builds the window fills the menu (win.rail, Kit.RailItem) and hangs what it wants on the header (win.header,
+-- win.close). win:Select(id) opens a screen.
 -- ----------------------------------------------------------------------------
 Kit.PAD = 28
 Kit.HEADER_H = 56
-Kit.TABS_H = 34
+Kit.RAIL_INSET = 8                      -- the menu is a panel of its own, inside the window
+Kit.RAIL_ITEM_H = 30
+
+-- One line of the menu: the icon of the place, its name and, on the right, a count or a dot (what waits there)
+-- item:SetIcon(on, off), item:SetLabel(text), item:SetBadge(n | true | nil), item:SetActive(bool), item:SetLocked(bool)
+function Kit.RailItem(parent, width, onClick)
+    local item = CreateFrame("Button", nil, parent)
+    item:SetSize(width, Kit.RAIL_ITEM_H)
+    item.pill = PillIn(item, Kit.RAIL_ITEM_H, "BACKGROUND")
+    item.icon = item:CreateTexture(nil, "ARTWORK")
+    item.icon:SetSize(22, 22)
+    item.icon:SetPoint("LEFT", 8, 0)
+    item.label = Kit.Text(item, 13, C.textSoft)
+    item.label:SetPoint("LEFT", item.icon, "RIGHT", 9, 0)
+    item.badge = CreateFrame("Frame", nil, item)
+    item.badge:SetSize(22, 16)
+    item.badge:SetPoint("RIGHT", -8, 0)
+    item.badge.pill = PillIn(item.badge, 16, "ARTWORK")
+    item.badge.text = Kit.Text(item.badge, 10, C.onAccent, "CENTER", "OVERLAY")
+    item.badge.text:SetPoint("CENTER", 0, 0)
+    item.badge:Hide()
+    local function Paint()
+        local on = item.active
+        if on then item.pill:SetColor(C.accent[1], C.accent[2], C.accent[3], 0.16)
+        else item.pill:SetColor(1, 1, 1, item.hover and 0.06 or 0) end
+        Kit.Paint(item.label, on and C.text or (item.locked and C.textFaint or ((item.hover and C.text) or C.textSoft)))
+        item.icon:SetTexture((on or item.hover) and item.iconOn or item.iconOff)
+        item.icon:SetAlpha(item.locked and 0.45 or 1)
+    end
+    function item:SetIcon(on, off) self.iconOn, self.iconOff = on, off or on; Paint() end
+    function item:SetLabel(text) Kit.Fit(self.label, text, width - 8 - 22 - 9 - 34) end
+    function item:SetActive(on) self.active = on and true or false; Paint() end
+    function item:SetLocked(on) self.locked = on and true or false; Paint() end
+    function item:SetBadge(n)
+        if not n or n == 0 or n == false then self.badge:Hide(); return end
+        local text = n == true and "" or (n > 99 and "99+" or tostring(n))
+        self.badge.text:SetText(text)
+        local w = n == true and 8 or math.max(20, Kit.TextWidth(self.badge.text, text) + 12)
+        self.badge:SetSize(w, n == true and 8 or 16)
+        self.badge.pill:SetCapWidth((n == true and 8 or 16) / 2)
+        self.badge.pill.mid:SetPoint("TOPLEFT", self.badge, "TOPLEFT", (n == true and 8 or 16) / 2, 0)
+        self.badge.pill.mid:SetPoint("BOTTOMRIGHT", self.badge, "BOTTOMRIGHT", -(n == true and 8 or 16) / 2, 0)
+        self.badge.pill:SetColor(C.accent[1], C.accent[2], C.accent[3], 1)
+        self.badge:Show()
+    end
+    item:SetScript("OnEnter", function(self) self.hover = true; Paint(); if self.onEnter then self.onEnter(self) end end)
+    item:SetScript("OnLeave", function(self) self.hover = false; Paint(); if GameTooltip then GameTooltip:Hide() end end)
+    item:SetScript("OnClick", function() ClickSound(); if onClick then onClick() end end)
+    Paint()
+    return item
+end
+
+-- the small title of a group of the menu ("Production", "Trade")
+function Kit.RailHeading(parent, width)
+    local fs = Kit.Text(parent, 10, C.textMuted)
+    fs:SetWidth(width - 16)
+    fs:SetWordWrap(false)
+    return fs
+end
 
 function Kit.Window(spec)
-    local win = {tabs = {}, tabList = {}, spec = spec}
+    local win = {spec = spec}
     local screenH = UIParent.GetHeight and UIParent:GetHeight()
     local height = math.floor(math.min(spec.height, (tonumber(screenH) or 768) - 40))
     local f = CreateFrame("Frame", spec.name, UIParent)
@@ -539,20 +599,33 @@ function Kit.Window(spec)
     Kit.NineSlice(shadow, Icon("shadow"), 34, "BACKGROUND", -8):SetColor(0, 0, 0, 0.55)
     if UISpecialFrames and spec.name then table.insert(UISpecialFrames, spec.name) end
 
-    -- header: the name on the left; whoever builds the window hangs what it wants on the right (win.header, win.close)
+    -- the menu: a panel down the left side, the name of the addon at its top
+    local railW = spec.rail
+    local rail = CreateFrame("Frame", nil, f)
+    rail:SetPoint("TOPLEFT", Kit.RAIL_INSET, -Kit.RAIL_INSET)
+    rail:SetPoint("BOTTOMLEFT", Kit.RAIL_INSET, Kit.RAIL_INSET)
+    rail:SetWidth(railW)
+    Kit.Rounded(rail, 10, 1, 1, 1, 0.035)
+    win.rail = rail
+    win.railWidth = railW
+    local logo = rail:CreateTexture(nil, "ARTWORK")
+    logo:SetSize(24, 24)
+    logo:SetPoint("TOPLEFT", 14, -18)
+    logo:SetTexture(spec.logo)
+    local title = Kit.Text(rail, 14, C.text)
+    title:SetPoint("LEFT", logo, "RIGHT", 8, 0)
+    title:SetWidth(railW - 14 - 24 - 8 - 8)
+    title:SetWordWrap(false)
+    Kit.Fit(title, spec.title or "", railW - 14 - 24 - 8 - 8, 11)      -- the name never leaves its panel
+    win.title = title
+    local left = Kit.RAIL_INSET + railW
+
+    -- header: whoever builds the window hangs what it wants on it (win.header, win.close)
     local header = CreateFrame("Frame", nil, f)
     header:SetHeight(Kit.HEADER_H)
-    header:SetPoint("TOPLEFT", Kit.PAD, 0)
+    header:SetPoint("TOPLEFT", left + 24, 0)
     header:SetPoint("TOPRIGHT", -Kit.PAD, 0)
     win.header = header
-    local logo = header:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(24, 24)
-    logo:SetPoint("LEFT", 0, -4)
-    logo:SetTexture(spec.logo)
-    local title = Kit.Text(header, 17, C.text)
-    title:SetPoint("LEFT", logo, "RIGHT", 10, 0)
-    title:SetText(spec.title or "")
-    win.title = title
 
     local close = CreateFrame("Button", nil, header)
     close:SetSize(26, 26)
@@ -588,60 +661,9 @@ function Kit.Window(spec)
     close:SetScript("OnClick", function() f:Hide() end)
     win.close = close
 
-    -- tabs: words, the chosen one white with a short accent line under it
-    local tabRow = CreateFrame("Frame", nil, f)
-    tabRow:SetHeight(Kit.TABS_H)
-    tabRow:SetPoint("TOPLEFT", Kit.PAD, -Kit.HEADER_H)
-    tabRow:SetPoint("TOPRIGHT", -Kit.PAD, -Kit.HEADER_H)
-    local rule = Kit.Hairline(tabRow, 0.07)
-    rule:SetPoint("BOTTOMLEFT")
-    rule:SetPoint("BOTTOMRIGHT")
-    win.tabRow = tabRow
-
-    local function PaintTab(tab)
-        local active = win.current == tab.id
-        Kit.Paint(tab.label, active and C.text or (tab.hover and C.text or C.textSoft))
-        tab.line:SetShown(active)
-    end
-    local function Layout()
-        local x = 0
-        for _, tab in ipairs(win.tabList) do
-            local w = Kit.TextWidth(tab.label, tab.label:GetText())
-            tab:SetSize(w + 12, Kit.TABS_H)
-            tab.line:SetWidth(w)
-            tab:ClearAllPoints()
-            tab:SetPoint("LEFT", tabRow, "LEFT", x, 0)
-            x = x + w + 12 + 16
-        end
-    end
-    for i, t in ipairs(spec.tabs) do
-        local tab = CreateFrame("Button", nil, tabRow)
-        tab.id = t.id
-        tab.label = Kit.Text(tab, 13, C.textSoft)
-        tab.label:SetPoint("LEFT", 0, 0)
-        tab.label:SetText(t.name)
-        tab.line = tab:CreateTexture(nil, "ARTWORK")
-        tab.line:SetHeight(2)
-        tab.line:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", 0, 0)
-        tab.line:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
-        tab.line:Hide()
-        tab.dot = tab:CreateTexture(nil, "OVERLAY")
-        tab.dot:SetTexture(Icon("dot"))
-        tab.dot:SetSize(9, 9)
-        tab.dot:SetPoint("LEFT", tab.label, "RIGHT", 3, 5)
-        tab.dot:SetVertexColor(C.accent[1], C.accent[2], C.accent[3], 1)
-        tab.dot:Hide()
-        tab:SetScript("OnEnter", function(self) self.hover = true; PaintTab(self) end)
-        tab:SetScript("OnLeave", function(self) self.hover = false; PaintTab(self) end)
-        tab:SetScript("OnClick", function(self) win:Select(self.id); ClickSound() end)
-        win.tabs[t.id] = tab
-        win.tabList[i] = tab
-    end
-    Layout()
-
-    -- a quiet line on the right of the tabs: what just happened, or why something could not be done. It fades by itself.
-    local notice = Kit.Text(tabRow, 11, C.textSoft, "RIGHT")
-    notice:SetPoint("RIGHT", 0, 0)
+    -- a quiet line on the left of the header: what just happened, or why something could not be done. It fades by itself.
+    local notice = Kit.Text(header, 11, C.textSoft, "LEFT")
+    notice:SetPoint("LEFT", 0, -4)
     notice:SetAlpha(0)
     win.notice = notice
     function win:Notice(text)
@@ -650,8 +672,8 @@ function Kit.Window(spec)
             notice:SetText("")
             return
         end
-        -- the room beside the path at the top (the window says it): a long line, like a character's, takes two lines
-        -- and a smaller letter before it ever runs over the path
+        -- the room left of the buttons of the header (the window says it): a long line, like a character's, takes two
+        -- lines and a smaller letter before it ever runs under them
         local room = self.noticeRoom and self.noticeRoom()
         if room and room > 40 then
             notice:SetWidth(room)
@@ -668,28 +690,17 @@ function Kit.Window(spec)
     end
 
     -- content
+    local top = Kit.HEADER_H + 12
     local content = CreateFrame("Frame", nil, f)
-    content:SetPoint("TOPLEFT", Kit.PAD, -(Kit.HEADER_H + Kit.TABS_H + 22))
+    content:SetPoint("TOPLEFT", left + 24, -top)
     content:SetPoint("BOTTOMRIGHT", -Kit.PAD, 22)
     win.content = content
-    win.contentWidth = spec.width - Kit.PAD * 2
-    win.contentHeight = height - (Kit.HEADER_H + Kit.TABS_H + 22) - 22
+    win.contentWidth = spec.width - (left + 24) - Kit.PAD
+    win.contentHeight = height - top - 22
 
     function win:Select(id)
         self.current = id
-        for _, tab in ipairs(self.tabList) do PaintTab(tab) end
         if spec.onSelect then spec.onSelect(id) end
-    end
-    function win:SetTabLabels(list)
-        for _, t in ipairs(list) do
-            local tab = self.tabs[t.id]
-            if tab then tab.label:SetText(t.name) end
-        end
-        Layout()
-    end
-    function win:SetTabDot(id, on)
-        local tab = self.tabs[id]
-        if tab then tab.dot:SetShown(on and true or false) end
     end
     return win
 end

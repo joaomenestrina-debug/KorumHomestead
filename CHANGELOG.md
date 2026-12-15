@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0-alpha1
+- A new window, larger, with a menu on the left: the places of the village in groups (Village, Production, Trade, Adventure), with a number where something waits.
+- A building not built yet is grey in the menu and opens the Hall, where it is built. The achievements and the settings moved to the bottom of the menu.
+
+### Em português
+- Janela nova, maior, com um menu à esquerda: os lugares da vila em grupos (Vila, Produção, Comércio, Aventura), com um número onde algo espera.
+- Uma construção ainda não feita fica cinza no menu e abre a Sede, onde ela é construída. As conquistas e os ajustes foram para o pé do menu.
+
 ## 2.3.0-alpha3
 - The personal mission no longer stops on "has to be in a room and free": a follower at work leaves it to go, the screen says why when someone cannot go, and the sheet shows where each one works.
 

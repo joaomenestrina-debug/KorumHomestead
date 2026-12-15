@@ -21,7 +21,7 @@ local C = Kit.COLORS
 local D = KH.Data
 local T = function(...) return KH.T(...) end
 
-local WIDTH, HEIGHT = 720, 600
+local WIDTH, HEIGHT = 960, 640                  -- 2.4: the side menu and the screens (docs/plano-interface-2.4.md)
 local WHITE = "|cfff5f5fa"
 
 local function Reason(why)

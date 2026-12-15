@@ -512,10 +512,10 @@ class Homestead(unittest.TestCase):
         for building, view in (("garden", "garden"), ("barn", "barn"), ("market", "orders"), ("hall", "hall")):
             self.press(v + ".spots." + building)
             self.assertEqual(self.ev("NS.UI.view"), view)
-            self.assertIn("/", self.ev("NS.UI.here:GetText()"))        # the path says where you are
-            self.press("NS.UI.home")                                   # and "Village" takes you back
+            self.assertTrue(self.ev(f"NS.UI.navItems.{building if building == 'hall' else view}.active"))   # the menu says where you are
+            self.press("NS.UI.navItems.village")                       # and "Map" takes you back
             self.assertEqual(self.ev("NS.UI.view"), "village")
-        self.press("NS.UI.gear")
+        self.press("NS.UI.navItems.settings")
         self.assertEqual(self.ev("NS.UI.view"), "settings")
 
     def test_the_village_button_does_what_is_wanted_now(self):
@@ -683,7 +683,7 @@ class Homestead(unittest.TestCase):
         self.open("settings")
         self.press("NS.UI.screens.settings.lang.buttons[3]")         # Português
         self.assertEqual(self.ev("NS.db.lang"), "ptBR")
-        self.assertEqual(self.ev("NS.UI.home.label:GetText()"), "Vila")
+        self.assertEqual(self.ev("NS.UI.navItems.village.label:GetText()"), "Mapa")
         self.assertEqual(self.ev("NS.UI.screens.settings.head:GetText()"), "Ajustes")
         self.press("NS.UI.screens.settings.alerts")
         self.assertFalse(self.ev("NS.db.alerts"))
@@ -693,12 +693,39 @@ class Homestead(unittest.TestCase):
         self.press("NS.UI.win.close")
         self.assertFalse(self.ev("KorumHomesteadFrame:IsShown()"))
 
+    def test_the_side_menu_opens_each_place_and_says_what_waits(self):
+        self.lua.execute("NS.db.buildings.market = 1; NS.db.buildings.inn = 1")
+        self.open("village")
+        nav = "NS.UI.navItems"
+        self.assertTrue(self.ev(nav + ".village.active"))
+        for item, view in (("garden", "garden"), ("orders", "orders"), ("barn", "barn"), ("inn", "inn"), ("achievements", "achievements")):
+            self.press(f"{nav}.{item}")
+            self.assertEqual(self.ev("NS.UI.view"), view)
+            self.assertTrue(self.ev(f"{nav}.{item}.active"))
+            self.assertFalse(self.ev(nav + ".village.active"))
+        self.press(nav + ".book")                                       # the Book is a tab of the Inn, lit on its own line
+        self.assertEqual((self.ev("NS.UI.view"), self.ev("NS.UI.innTab")), ("inn", "book"))
+        self.assertTrue(self.ev(nav + ".book.active"))
+        self.assertFalse(self.ev(nav + ".inn.active"))
+        self.press(nav + ".inn")
+        self.assertEqual(self.ev("NS.UI.innTab"), "followers")
+        # a building still to build is grey and its line opens the Hall, where it is built
+        self.assertTrue(self.ev(nav + ".workshop.locked"))
+        self.press(nav + ".workshop")
+        self.assertEqual(self.ev("NS.UI.view"), "hall")
+        self.assertTrue(self.ev(nav + ".hall.active"))
+        # what waits: the plots ready to harvest, the orders that can be delivered
+        self.lua.execute("NS.db.tutorial.done = true; NS.Farm:PlantAll(2447); NOW = NOW + 60; "
+                         "local o = NS.db.orders[1]; NS.db.crops[o.plant] = o.qty; NS.UI:Refresh()")
+        self.assertTrue(self.ev(nav + ".garden.badge:IsShown()"))
+        self.assertEqual(self.ev(nav + ".orders.badge.text:GetText()"), "1")
+
     def test_the_window_closes_with_escape_and_fits_the_screen(self):
         self.open()
         names = list(self.ev("UISpecialFrames").values())
         self.assertIn("KorumHomesteadFrame", names)
         self.assertLessEqual(self.ev("KorumHomesteadFrame:GetHeight()"), 768 - 40)
-        self.assertEqual(self.ev("KorumHomesteadFrame:GetWidth()"), 720)
+        self.assertEqual(self.ev("KorumHomesteadFrame:GetWidth()"), 960)
 
     def test_the_first_time_the_window_says_what_to_do_next(self):
         self.open()
@@ -717,7 +744,7 @@ class Homestead(unittest.TestCase):
         self.assertEqual(self.garden("head:GetText()"), "Your first harvest is ready")
         self.press("NS.UI.screens.garden.tiles[1]")
         self.assertEqual(self.garden("head:GetText()"), "Now turn it into coins")
-        self.press("NS.UI.home")
+        self.press("NS.UI.navItems.village")
         self.assertTrue(self.ev("NS.UI.screens.village.spots.barn.calls"))   # the way to the barn is marked on the map
         self.press("NS.UI.screens.village.spots.barn")
         self.press("NS.UI.screens.barn.action")
@@ -1118,7 +1145,7 @@ class Homestead(unittest.TestCase):
         self.assertEqual(self.ev(g + ".pages.herbs.rows[1].cells[6]:GetText()"), str(self.ev("NS.Data.Plant(2447).sell")))
         self.lua.execute("NS.db.buildings.market = 6; NS.UI:Refresh()")                      # a bigger market: the guide follows
         self.assertEqual(self.ev(g + ".pages.herbs.rows[4].cells[6]:GetText()"), str(self.ev("math.floor(NS.Data.Plant(785).sell * 1.2)")))
-        self.assertEqual(self.ev("NS.UI.here:GetText():match('Guide')"), "Guide")
+        self.assertEqual(self.ev("NS.UI.view"), "guide")
 
     def test_the_icon_remembers_where_it_was_dragged_and_can_be_hidden(self):
         self.lua.execute("""

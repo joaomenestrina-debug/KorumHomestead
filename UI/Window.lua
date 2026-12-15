@@ -8,12 +8,36 @@ local GoodTex, SetIcon = P.GoodTex, P.SetIcon
 local Tier, BuildingArt, BuildingName, Tip = P.Tier, P.BuildingArt, P.BuildingName, P.Tip
 
 local BUILDERS = P.builders
-local CRUMB = {workshop = "b_workshop", inn = "b_inn", guide = "guide", hall = "b_hall", garden = "b_garden", barn = "b_barn", mine = "b_mine", pond = "b_pond", orders = "b_market", settings = "tabSettings", news = "newsH", visitors = "visitorsTab", achievements = "achH"}
+-- The side menu (2.4, docs/plano-interface-2.4.md): the places grouped by what they are for. Each line opens a screen;
+-- a building not built yet is grey and opens the Hall, where it is built. The two last lines sit at the bottom.
+-- head: the title of a group; id: the line; view: the screen it opens (the id itself when not said); icon: Media/Village/nav_*
+local RAIL_W = 184
+local NAV = {
+    {head = "navVillage"},
+    {id = "village", icon = "map", label = "navMap"},
+    {id = "hall", label = "b_hall"},
+    {head = "navProduction"},
+    {id = "garden", icon = "garden", label = "b_garden", building = "garden"},
+    {id = "mine", icon = "mine", label = "b_mine", building = "mine"},
+    {id = "pond", icon = "pond", label = "b_pond", building = "pond"},
+    {id = "workshop", icon = "workshop", label = "b_workshop", building = "workshop"},
+    {head = "navTrade"},
+    {id = "orders", icon = "market", label = "b_market", building = "market"},
+    {id = "barn", icon = "barn", label = "b_barn", building = "barn"},
+    {head = "navAdventure"},
+    {id = "inn", icon = "dungeons", label = "b_inn", building = "inn"},
+    {id = "book", view = "inn", icon = "book", label = "innTabBook", building = "inn"},
+    {id = "achievements", icon = "achievements", label = "achH", bottom = 2},
+    {id = "settings", icon = "settings", label = "tabSettings", bottom = 1},
+}
+-- the screens with no line of their own light the line they are reached from
+local PARENT = {visitors = "village"}
+UI.NAV = NAV
 function UI:Create()
     if self.win then return end
     local win = Kit.Window({
         name = "KorumHomesteadFrame", width = WIDTH, height = HEIGHT,
-        title = "|cff40d9c4Korum|r Homestead", logo = Kit.LOGO, tabs = {},
+        title = "|cff40d9c4Korum|r Homestead", logo = Kit.LOGO, rail = RAIL_W,
         onSelect = function(id) UI:OnSelect(id) end,
         closeTip = function() return T("close") end,
     })
@@ -59,28 +83,10 @@ function UI:Create()
     lv:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     self.levelBox = lv
 
-    -- the gear: the settings are a screen like the others
-    local gear = CreateFrame("Button", nil, h)
-    gear:SetSize(26, 26)
-    gear:SetPoint("RIGHT", lv, "LEFT", -10, -4)
-    gear.bg = gear:CreateTexture(nil, "BACKGROUND")
-    gear.bg:SetAllPoints()
-    gear.bg:SetTexture(Kit.Icon("dot"))
-    gear.bg:SetVertexColor(1, 1, 1, 0.06)
-    gear.icon = gear:CreateTexture(nil, "ARTWORK")
-    gear.icon:SetSize(14, 14)
-    gear.icon:SetPoint("CENTER")
-    gear.icon:SetTexture(Kit.Icon("settings"))
-    gear.icon:SetVertexColor(C.textSoft[1], C.textSoft[2], C.textSoft[3])
-    gear:SetScript("OnEnter", function(frame) frame.bg:SetVertexColor(1, 1, 1, 0.16); Tip(frame, T("tabSettings"), {}) end)
-    gear:SetScript("OnLeave", function(frame) frame.bg:SetVertexColor(1, 1, 1, 0.06); if GameTooltip then GameTooltip:Hide() end end)
-    gear:SetScript("OnClick", function() Kit.ClickSound(); UI:Show("settings") end)
-    self.gear = gear
-
     -- the question mark: the guide
     local help = CreateFrame("Button", nil, h)
     help:SetSize(26, 26)
-    help:SetPoint("RIGHT", gear, "LEFT", -6, 0)
+    help:SetPoint("RIGHT", lv, "LEFT", -10, -4)
     help.bg = help:CreateTexture(nil, "BACKGROUND")
     help.bg:SetAllPoints()
     help.bg:SetTexture(Kit.Icon("dot"))
@@ -111,33 +117,10 @@ function UI:Create()
     news:SetScript("OnClick", function() Kit.ClickSound(); UI:ShowNews(false) end)
     self.newsButton = news
 
-    -- the trophy: the achievements, done and still to do
-    local ach = CreateFrame("Button", nil, h)
-    ach:SetSize(26, 26)
-    ach:SetPoint("RIGHT", news, "LEFT", -6, 0)
-    ach.bg = ach:CreateTexture(nil, "BACKGROUND")
-    ach.bg:SetAllPoints()
-    ach.bg:SetTexture(Kit.Icon("dot"))
-    ach.bg:SetVertexColor(1, 1, 1, 0.06)
-    ach.icon = ach:CreateTexture(nil, "ARTWORK")
-    ach.icon:SetSize(14, 14)
-    ach.icon:SetPoint("CENTER")
-    ach.icon:SetTexture(Kit.Icon("trophy"))
-    ach.icon:SetVertexColor(C.gold[1], C.gold[2], C.gold[3])
-    ach:SetScript("OnEnter", function(frame)
-        frame.bg:SetVertexColor(1, 1, 1, 0.16)
-        local have, total = KH.Achievements:Points()
-        local done, all = KH.Achievements:Count()
-        Tip(frame, T("achH"), {T("achS", done, all, have, total)})
-    end)
-    ach:SetScript("OnLeave", function(frame) frame.bg:SetVertexColor(1, 1, 1, 0.06); if GameTooltip then GameTooltip:Hide() end end)
-    ach:SetScript("OnClick", function() Kit.ClickSound(); UI:Show("achievements") end)
-    self.achButton = ach
-
     -- the zoom of the window, 60% to 150%: the whole window scales at once, so texts and places keep their layout
     local zoom = CreateFrame("Frame", nil, h)
     zoom:SetSize(88, 26)                        -- kept tight: the title of the window is on the same line
-    zoom:SetPoint("RIGHT", ach, "LEFT", -10, 0)
+    zoom:SetPoint("RIGHT", news, "LEFT", -10, 0)
     zoom.plus = Kit.Button(zoom, 24, 22, "+", function() UI:Zoom(0.1) end)
     zoom.plus:SetPoint("RIGHT", 0, 0)
     zoom.value = Kit.Text(zoom, 11, C.textSoft, "CENTER")
@@ -153,27 +136,69 @@ function UI:Create()
     self.zoom = zoom
     self:ApplyZoom()
 
-    -- the path, where the tabs were: "Village" always takes you back to the map; after it, where you are
-    local row = win.tabRow
-    local home = CreateFrame("Button", nil, row)
-    home:SetSize(60, Kit.TABS_H)
-    home:SetPoint("LEFT", 0, 0)
-    home.label = Kit.Text(home, 13, C.text)
-    home.label:SetPoint("LEFT", 0, 0)
-    home.line = home:CreateTexture(nil, "ARTWORK")
-    home.line:SetHeight(2)
-    home.line:SetPoint("BOTTOMLEFT", home, "BOTTOMLEFT", 0, 0)
-    home.line:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
-    home:SetScript("OnEnter", function(frame) frame.hover = true; UI:PaintPath() end)
-    home:SetScript("OnLeave", function(frame) frame.hover = false; UI:PaintPath() end)
-    home:SetScript("OnClick", function() Kit.ClickSound(); UI:Show("village") end)
-    self.home = home
-    self.here = Kit.Text(row, 13, C.text)
-    self.here:SetPoint("LEFT", home.label, "RIGHT", 0, 0)   -- after the word itself: its real width in any language
-    -- what is left of the row after the path: the notices of the window fit there
+    -- the menu: the groups from the top, the achievements and the settings at the bottom
+    local rail = win.rail
+    self.navItems, self.navHeads = {}, {}
+    local y = -56
+    for _, n in ipairs(NAV) do
+        if n.head then
+            local fs = Kit.RailHeading(rail, RAIL_W)
+            fs:SetPoint("TOPLEFT", 16, y - 10)
+            fs.key = n.head
+            self.navHeads[#self.navHeads + 1] = fs
+            y = y - 28
+        else
+            local item = Kit.RailItem(rail, RAIL_W - 16, function() UI:Go(n) end)
+            if n.bottom then
+                item:SetPoint("BOTTOMLEFT", 8, 10 + (n.bottom - 1) * (Kit.RAIL_ITEM_H + 2))
+            else
+                item:SetPoint("TOPLEFT", 8, y)
+                y = y - (Kit.RAIL_ITEM_H + 2)
+            end
+            if n.icon then item:SetIcon(VDIR .. "nav_" .. n.icon, VDIR .. "nav_" .. n.icon .. "_off") end
+            item.nav = n
+            item.onEnter = function(frame) UI:NavTip(frame) end
+            self.navItems[n.id] = item
+        end
+    end
+    -- what is left of the header after its buttons: the notices of the window fit there
     win.noticeRoom = function()
-        local used = Kit.TextWidth(home.label, home.label:GetText() or "") + Kit.TextWidth(self.here, self.here:GetText() or "")
-        return math.floor((row:GetWidth() or 0) - used - 24)
+        return math.floor((zoom:GetLeft() or 0) - (h:GetLeft() or 0) - 16)
+    end
+end
+
+-- a line of the menu was clicked: its screen, or the Hall when its building is still a lot
+function UI:Go(n)
+    if n.building and V:Level(n.building) == 0 then
+        Notice(T("navBuildFirst", BuildingName(n.building)))
+        self:Show("hall")
+        return
+    end
+    if n.id == "book" then UI.innTab = "book"
+    elseif n.id == "inn" and UI.innTab == "book" then UI.innTab = "followers" end
+    self:Show(n.view or n.id)
+end
+
+-- the tooltip of a line that is still locked says where it is built
+function UI:NavTip(frame)
+    local n = frame.nav
+    if n.building and V:Level(n.building) == 0 then
+        Tip(frame, T(n.label), {T("navBuildFirst", BuildingName(n.building))})
+    end
+end
+
+-- the menu says where you are, what waits in each place and what is still to build
+function UI:PaintRail()
+    if not self.navItems then return end
+    for _, fs in ipairs(self.navHeads) do fs:SetText(T(fs.key)) end
+    local here = PARENT[self.view] or self.view
+    if here == "inn" and UI.innTab == "book" then here = "book" end
+    for id, item in pairs(self.navItems) do
+        local n = item.nav
+        item:SetLabel(T(n.label))
+        item:SetActive(id == here)
+        item:SetLocked(n.building and KH.db and V:Level(n.building) == 0)
+        if id == "hall" then item:SetIcon(BuildingArt("hall")) end
     end
 end
 
@@ -196,23 +221,6 @@ function UI:Zoom(step)
     local db = KH.db
     db.scale = math.floor(((tonumber(db.scale) or 1) + step) * 10 + 0.5) / 10       -- steps of 10%
     self:ApplyZoom()
-end
-
-function UI:PaintPath()
-    local home = self.home
-    if not home then return end
-    local inVillage = self.view == "village" or self.view == nil
-    home.label:SetText(T("village"))
-    local w = Kit.TextWidth(home.label, T("village"))
-    home:SetWidth(w + 4)
-    home.line:SetWidth(w)
-    home.line:SetShown(inVillage)
-    Kit.Paint(home.label, (inVillage or home.hover) and C.text or C.textSoft)
-    if inVillage then
-        self.here:SetText("")
-    else
-        self.here:SetText("|cff757a87  /  |r" .. T(CRUMB[self.view] or "village"))
-    end
 end
 
 -- the coins of the header: whole up to 999,999; then short (1.24M, 98.76M, 1.20B), the whole number in the tooltip
@@ -265,19 +273,23 @@ end
 function UI:RefreshHeader()
     self:ShowCoins()
     self:ShowLevel()
-    local deliverable = false
-    for i = 1, D.ORDER_SLOTS do
-        if KH.Orders:CanDeliver(i) then deliverable = true end
+    local nav = self.navItems
+    if nav then
+        local orders = 0
+        for i = 1, D.ORDER_SLOTS do
+            if KH.Orders:CanDeliver(i) then orders = orders + 1 end
+        end
+        if KH.Daily:CanDeliver() then orders = orders + 1 end
+        nav.orders:SetBadge(V:Level("market") > 0 and orders)
+        nav.barn:SetBadge(self:Step() == "sell")
+        nav.garden:SetBadge(V:Level("garden") > 0 and KH.Farm:ReadyCount())
     end
-    if KH.Daily:CanDeliver() then deliverable = true end
-    self.win:SetTabDot("orders", deliverable)
-    self.win:SetTabDot("barn", self:Step() == "sell")
-    self.win:SetTabDot("garden", self.view ~= "garden" and KH.Farm:ReadyCount() > 0)
+    self:PaintRail()
 end
 
 -- the language changed: the words of the tabs and of the open screen are written again
 function UI:Relabel()
-    self:PaintPath()
+    self:PaintRail()
     self:Refresh()
 end
 
@@ -292,7 +304,7 @@ function UI:OnSelect(id)
     end
     s.frame:Show()
     if changed then Kit.FadeIn(s.frame, 0.14) end
-    self:PaintPath()
+    self:PaintRail()
     if KH.db then
         self:RefreshHeader()
         self:RefreshScreen()
