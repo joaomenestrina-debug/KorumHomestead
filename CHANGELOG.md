@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0-alpha4
+- The Inn shows the followers in cards, with filters (at home, out, working, with a mission) and a summary of the one picked beside them; the ones still to meet wait in grey. The dungeons show the chance as a bar too.
+
+### Em português
+- A Estalagem mostra os seguidores em cartas, com filtros (em casa, fora, trabalhando, com missão) e o resumo de quem foi escolhido ao lado; os que faltam encontrar esperam em cinza. As masmorras mostram a chance também numa barra.
+
 ## 2.4.0-alpha3
 - On the map, a notice over each building says what waits there. The Garden, the Mine, the Pond and the Barn open in a drawer under the map: plant and harvest there without leaving it.
 

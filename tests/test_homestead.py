@@ -328,7 +328,9 @@ class Homestead(unittest.TestCase):
         self.assertEqual(self.ev(s + ".head:GetText()"), "1 group is back")
         self.press(s + ".action")
         self.assertEqual(self.ev("(NS.Inn:State('mira'))"), "home")
-        self.press(s + ".rows[1]")
+        self.press(s + ".cards[1]")                                      # 2.4: a card, the summary on the right
+        self.assertEqual(self.ev(s + ".side.fid"), "mira")
+        self.press(s + ".side.open")                                     # and the whole sheet
         self.assertTrue(self.ev(s + ".sheet:IsShown()"))
         self.assertIn("Ragefire Chasm", self.ev(s + ".sheet.journal[1]:GetText()"))
 

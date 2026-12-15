@@ -384,6 +384,7 @@ def homestead(out):
     scene("0b-today-english", "enUS", mid, "today")
     scene("0c-hoje-primeiro-uso", "ptBR", "{}", "today")
     scene("1-vila-primeiro-uso", "ptBR", "{}", "village")
+    scene("1e-estalagem-cartas-fora", "ptBR", mid, "inn", before_view="NS.UI.innTab = 'followers'; NS.UI.innFilter = 'away'")
     scene("1b-gaveta-horta", "ptBR", mid, "village", before_view="NS.UI.drawer = 'garden'")
     scene("1c-drawer-mine-english", "enUS", mid, "village", before_view="NS.UI.drawer = 'mine'")
     scene("1d-gaveta-celeiro", "ptBR", mid, "village", before_view="NS.UI.drawer = 'barn'")

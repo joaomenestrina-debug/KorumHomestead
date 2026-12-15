@@ -347,11 +347,10 @@ class Consumables(Base):
         self.inn(mira=1, tobin=1)
         self.lua.execute("NS.db.goods.gw3 = 1; NS.Inn:Equip('mira', 'gw3')")
         self.open("inn")
-        rows = self.lua.eval("NS.UI.screens.inn.rows")
-        mira = next(r for r in rows.values() if r.fid == "mira")
-        self.assertEqual(mira.gear[1].tex.GetAlpha(mira.gear[1].tex), 1)       # the weapon
-        self.assertLess(mira.gear[2].tex.GetAlpha(mira.gear[2].tex), 1)        # no armor: a faint mark
-        self.assertTrue(mira.gear[1].IsShown(mira.gear[1]))
+        self.lua.execute("NS.UI.innPick = 'mira'; NS.UI:Refresh()")          # 2.4: the summary beside the cards
+        side = "NS.UI.screens.inn.side.abs"
+        texts = [self.lua.eval(f"{side}[{k}].text:IsShown() and {side}[{k}].text:GetText() or ''") for k in range(1, 5)]
+        self.assertTrue(any(t.startswith(self.lua.eval("NS.T('good_gw3')")) for t in texts))
 
     def test_the_parts_shown_always_add_up_to_the_chance(self):
         self.inn(mira=30, tobin=30, elda=30, garrick=30, sela=30, bram=30)

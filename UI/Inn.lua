@@ -198,12 +198,7 @@ local function BuildInn(win)
     list:SetAllPoints(s.frame)
     s.list = list
     s.rows = {}
-    for i = 1, ROOMS do
-        local row = FollowerRow(list, W)
-        row:SetPoint("TOPLEFT", 0, -TOP - (i - 1) * (ROW_H + ROW_GAP))
-        row:SetScript("OnClick", function() UI.innFollower = row.fid; UI:Refresh() end)
-        s.rows[i] = row
-    end
+    P.BuildInnCards(s, list, TOP, 48)          -- 2.4: the followers in cards, the summary on the right (UI/InnCards.lua)
     s.action = Kit.Button(s.frame, 220, 36, "", function()
         local coins = Dg:CollectAll()
         -- each group that came back shows its result card (s.result); an old mission only has coins to tell
@@ -236,10 +231,12 @@ local function BuildInn(win)
             b:SetPoint("LEFT", 330 + (k - 1) * 26, 0)
             row.threats[k] = b
         end
-        row.chance = Kit.Text(row, 13, C.text, "RIGHT")
-        row.chance:SetPoint("RIGHT", -14, 0)
+        row.chance = Kit.Text(row, 12, C.text, "RIGHT")
+        row.chance:SetPoint("TOPRIGHT", -14, -6)
+        row.chanceBar = Kit.Bar(row, 96, 4)            -- 2.4: the chance as a bar too (model 5)
+        row.chanceBar:SetPoint("BOTTOMRIGHT", -14, 9)
         row.tag = Kit.Text(row, 10, C.accent, "RIGHT")
-        row.tag:SetPoint("RIGHT", -70, 0)
+        row.tag:SetPoint("RIGHT", -124, 0)
         row:SetScript("OnClick", function()
             if row.id and Dg:Open(row.id) then
                 UI.innDungeon, UI.innParty, UI.innOpts = row.id, nil, nil
@@ -877,18 +874,7 @@ local function BuildInn(win)
             s.head:SetText(T("innH")); s.sub:SetText(T("innS"))
         end
         local ids = In:RoomList()
-        for i, row in ipairs(s.rows) do
-            local fid = ids[i]
-            row:SetShown(fid ~= nil)
-            if fid then
-                FillFollower(row, fid)
-                local lit = In:State(fid) == "back"
-                row.outline:SetColor(lit and C.accent[1] or 1, lit and C.accent[2] or 1, lit and C.accent[3] or 1, lit and 0.55 or 0.06)
-                local q, ok = In:NextQuality(fid)
-                row.right:SetText(q and ok and ("|cff40d9c4" .. T("folCanPromote", T("q_" .. q)) .. "|r")
-                    or (In:Quest(fid) == "open" and ("|cffffd24d" .. T("questReady") .. "|r")) or T("folOpen"))
-            end
-        end
+        s:PaintCards(QUALITY, QName, StateText)
         local nextDef = KH.Balance.FOLLOWERS[V:Level("inn") + 1]
         if nextDef and nextDef.from then nextDef = nil end      -- the six of the village come with the Inn
         local lodged = In:Count() - #ids
@@ -1050,7 +1036,11 @@ local function BuildInn(win)
                     local party, total = Dg:Suggest(d.id)
                     local odds = #party > 0 and Dg.Odds(total) or 0
                     row.chance:SetText(#party > 0 and (ChanceColor(odds) .. Percent(odds) .. "|r") or "|cff757a87—|r")
+                    local c = odds >= 100 and {0.35, 0.85, 0.45} or (odds >= 60 and {1, 0.82, 0.3} or {1, 0.48, 0.42})
+                    row.chanceBar:Show()
+                    row.chanceBar:Set(math.min(100, odds) / 100, c)
                 else
+                    row.chanceBar:Hide()
                     row.chance:SetText("|cff757a87" .. T("lockedLv", d.level - KH.Balance.DUNGEON.openAhead) .. "|r")
                 end
                 local visited = ((KH.db.adventure or {}).visited or {})[d.id]
