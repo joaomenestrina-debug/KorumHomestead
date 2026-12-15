@@ -3,7 +3,7 @@
 **Leia antes [`conhecimento.md`](conhecimento.md) (a base de conhecimento) e depois este arquivo, antes de qualquer trabalho no Korum Homestead.** Ele existe para ninguém precisar reler o projeto
 inteiro. Quem terminar uma tarefa atualiza as seções 1 e 2 no mesmo commit/pull request.
 
-*Última atualização: 15/12/2026, por Korum (etapas I1 e I2 da 2.4 no ramo `claude/interface`).*
+*Última atualização: 15/12/2026, por Korum (etapas I1, I2 e I3 da 2.4 no ramo `claude/interface`).*
 
 ---
 
@@ -24,7 +24,8 @@ inteiro. Quem terminar uma tarefa atualiza as seções 1 e 2 no mesmo commit/pul
 | **A11** | 9 ícones de conquistas e 5 retratos aprovados pelo dono e no jogo (22/11, PR 24) |
 | **A12** | 12 ícones ativos e em cinza para o menu lateral da 2.4; integrados em 14/12 (PR #30); no jogo com a etapa I1 |
 | **2.4 · I1** | **Feita no ramo `claude/interface`** (14/12, adiantada a pedido do dono): janela de 960 × 640, menu lateral por grupos (`Kit.RailItem`, `UI.NAV` em `UI/Window.lua`) com os ícones A12 e números do que espera; engrenagem e troféu saíram do cabeçalho para o pé do menu. Fica fora da `main` até a Release 2.3.0; sai como `v2.4.0-alpha1` |
-| **2.4 · I2** | **Feita no ramo `claude/interface`** (15/12): a janela abre na tela "Hoje" (`UI/Today.lua`), com o "Enquanto você esteve fora" no alto (o cartão por cima da janela saiu), "Recolher tudo" (Horta e grupos), Horta, Mina e Lagoa, encomendas com "Entregar", grupos, visitante e a fala de um personagem; a barra "Agora" (`UI/Now.lua`, `Kit.Window` com `footer`) no pé de todas as telas; nos Ajustes, "Abrir a janela em: Hoje / Mapa" (`db.startMap`). Sai como `v2.4.0-alpha2`. Próxima: I3, mapa com gaveta |
+| **2.4 · I2** | **Feita no ramo `claude/interface`** (15/12): a janela abre na tela "Hoje" (`UI/Today.lua`), com o "Enquanto você esteve fora" no alto (o cartão por cima da janela saiu), "Recolher tudo" (Horta e grupos), Horta, Mina e Lagoa, encomendas com "Entregar", grupos, visitante e a fala de um personagem; a barra "Agora" (`UI/Now.lua`, `Kit.Window` com `footer`) no pé de todas as telas; nos Ajustes, "Abrir a janela em: Hoje / Mapa" (`db.startMap`). Sai como `v2.4.0-alpha2` |
+| **2.4 · I3** | **Feita no ramo `claude/interface`** (15/12): no mapa, o que espera em cada construção virou um aviso sobre ela (a placa ficou só com nome e nível); Horta, Mina, Lagoa e Celeiro abrem numa gaveta sob o mapa (`UI/Drawer.lua`), que sobe o mapa para o alto da tela: canteiros clicáveis (planta a semente escolhida), estoque e ritmo da Mina e da Lagoa, espaços do Celeiro, e o botão "Tela inteira". Durante os primeiros passos as construções abrem a tela inteira, onde o tutorial fala. Sai como `v2.4.0-alpha3`. Próxima: I4, Estalagem em cartas |
 
 ### Sprint 1: andamento (alpha1 em 29/11)
 

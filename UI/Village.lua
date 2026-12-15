@@ -88,22 +88,32 @@ local function BuildVillage(win)
         b.works:SetPoint("TOP", 0, 0)
         b.works:SetTexture(VDIR .. "works")
         b.works:Hide()
-        -- the plate under the building: its name and level, and what waits there
+        -- the plate under the building: its name and level
         b.plate = CreateFrame("Frame", nil, b)
-        b.plate:SetSize(112, 34)
+        b.plate:SetSize(112, 22)
         b.plate:SetPoint("TOP", b, "TOP", 0, -(SPRITE - 6))
         b.plate.surface, b.plate.outline = Kit.Rounded(b.plate, 10, 0.03, 0.05, 0.06, 0.78, 0.08)
         b.name = Kit.Text(b.plate, 11, C.text, "CENTER")
-        b.name:SetPoint("TOP", 0, -5)
+        b.name:SetPoint("CENTER", 0, 0)
         b.name:SetWidth(108)
         b.name:SetWordWrap(false)
-        b.note = Kit.Text(b.plate, 9, C.textSoft, "CENTER")
-        b.note:SetPoint("TOP", 0, -19)
-        b.note:SetWidth(108)
+        -- the notice over the building (2.4): what waits there, lit when it calls the player
+        b.tag = CreateFrame("Frame", nil, b)
+        b.tag:SetSize(80, 18)
+        b.tag:SetPoint("CENTER", b, "TOP", 0, -2)
+        b.tag:SetFrameLevel(map:GetFrameLevel() + 25)          -- over the visitors' cart
+        b.tag.surface, b.tag.outline = Kit.Rounded(b.tag, 9, 0.03, 0.05, 0.06, 0.86, 0.12)
+        b.note = Kit.Text(b.tag, 10, C.textSoft, "CENTER")
+        b.note:SetPoint("CENTER", 0, 0)
+        b.note:SetWidth(120)
         b.note:SetWordWrap(false)
         b:SetScript("OnEnter", function(self) self.hover = true; s.hover = self.id; s:Paint() end)
         b:SetScript("OnLeave", function(self) self.hover = false; s.hover = nil; s:Paint() end)
-        b:SetScript("OnClick", function(self) Kit.ClickSound(); UI:Show(Door(self.id)) end)
+        b:SetScript("OnClick", function(self)
+            Kit.ClickSound()
+            -- the first steps (plant, wait, harvest, sell) are told on the full screens: the drawer comes after them
+            if P.DRAWER[self.id] and V:Level(self.id) > 0 and not UI:Step() then s:OpenDrawer(self.id) else UI:Show(Door(self.id)) end
+        end)
         s.spots[id] = b
     end
 
@@ -153,6 +163,9 @@ local function BuildVillage(win)
     s.detail:SetPoint("LEFT", s.frame, "BOTTOMLEFT", 0, 18)
     s.detail:SetWidth(W - 240)
     s.detail:SetWordWrap(true)
+    P.BuildDrawer(s, mapH)
+    s.drawer.id = UI.drawer
+    s:Layout()
 
     -- what waits for the player breathes softly; the building under the mouse lights up
     s.clock = 0
@@ -285,7 +298,10 @@ local function BuildVillage(win)
             end
             b.calls = calls
             b.note:SetText(note)
-            Kit.Paint(b.note, calls and C.accent or C.textSoft)
+            b.tag:SetShown(note ~= "")
+            b.tag:SetWidth(math.min(124, Kit.TextWidth(b.note, note) + 16))
+            b.tag.surface:SetColor(calls and C.accent[1] or 0.03, calls and C.accent[2] or 0.05, calls and C.accent[3] or 0.06, calls and 0.95 or 0.86)
+            Kit.Paint(b.note, calls and C.onAccent or C.textSoft)
         end
 
         -- the two sentences, and the one button
@@ -329,6 +345,7 @@ local function BuildVillage(win)
             self.idle = T("vilTip")
         end
         self:Paint()
+        self:PaintDrawer()
     end
     return s
 end

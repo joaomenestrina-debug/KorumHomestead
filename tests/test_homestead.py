@@ -349,7 +349,11 @@ class Homestead(unittest.TestCase):
         self.open("village")
         self.assertEqual(self.ev(v + ".mine.name:GetText()"), "Mine · 1")
         self.assertEqual(self.ev(v + ".mine.note:GetText()"), "6 / 40 Ore")
-        self.press(v + ".mine")                                                # built: its own screen, which leads to the Barn
+        self.press(v + ".mine")                                                # built: the drawer under the map (2.4)
+        self.assertEqual(self.ev("NS.UI.view"), "village")
+        self.assertEqual(self.ev("NS.UI.screens.village.drawer.id"), "mine")
+        self.assertEqual(self.ev("NS.UI.screens.village.drawer.stock:GetText()"), "6 / 40 Ore")
+        self.press("NS.UI.screens.village.drawer.open")                       # and its own screen, which leads to the Barn
         self.assertEqual(self.ev("NS.UI.view"), "mine")
         self.press("NS.UI.screens.mine.action")
         self.assertEqual(self.ev("NS.UI.view"), "barn")

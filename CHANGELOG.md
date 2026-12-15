@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0-alpha3
+- On the map, a notice over each building says what waits there. The Garden, the Mine, the Pond and the Barn open in a drawer under the map: plant and harvest there without leaving it.
+
+### Em português
+- No mapa, um aviso sobre cada construção diz o que espera lá. A Horta, a Mina, a Lagoa e o Celeiro abrem numa gaveta embaixo do mapa: dá para plantar e colher ali, sem sair dele.
+
 ## 2.4.0-alpha2
 - The window opens on "Today": what is ready, the Market orders, the groups and the visitor on one screen, with "Collect all" (it harvests the Garden and brings the groups in). The Settings can open it on the map.
 - The "Now" bar, at the foot of every screen, shows what is running: the Garden, the next group to come back, the Workshop and the work in the Hall. A click opens each one.
