@@ -41,7 +41,7 @@ Cada etapa termina jogável, com testes e o verificador de textos em 0, e sai nu
 | **I2. "Hoje" e "Agora"** ✅ 15/12 no ramo `claude/interface` | A tela inicial nova; o "Coletar tudo"; a barra "Agora" em todas as telas; o "Enquanto você esteve fora" passa a ser o alto da tela "Hoje" | `v2.4.0-alpha2` | dom 24/01 |
 | **I3. Mapa com gaveta** ✅ 15/12 no ramo `claude/interface` | Avisos sobre as construções; Horta, Mina, Lagoa e Celeiro abrem na gaveta; o resto abre a tela inteira, como hoje | `v2.4.0-alpha3` | dom 31/01 |
 | **I4. Estalagem em cartas** ✅ 15/12 no ramo `claude/interface` | Cartas dos seguidores com filtros (em casa, fora, trabalhando, com missão) e a ficha ao lado; masmorras em linhas com a chance em barra (modelo 5) | `v2.4.0-alpha4` | dom 07/02 |
-| **I5. Janela compacta e acabamento** | A compacta nos Ajustes; Guia, ajuda (?) e Novidades revistos para a interface nova; medição com o robô | `v2.4.0-alpha5` | dom 14/02 |
+| **I5. Janela compacta e acabamento** ✅ 15/12 no ramo `claude/interface` | A compacta nos Ajustes; Guia, ajuda (?) e Novidades revistos para a interface nova; medição com o robô | `v2.4.0-alpha5` | dom 14/02 |
 | **Release** | Só correções do teste | **2.4.0** | dom 21/02 |
 
 ## 4. Quem faz o quê

@@ -149,7 +149,7 @@ function UI:CreateBubble()
     alert.pill:SetColor(C.accent[1], C.accent[2], C.accent[3], 0.92)
     alert.text = Kit.Text(alert, 12, C.onAccent, "CENTER")
     alert.text:SetPoint("CENTER", 0, 0)
-    alert:SetScript("OnClick", function(self) Kit.ClickSound(); UI:Show(self.view or UI:StartView()) end)
+    alert:SetScript("OnClick", function(self) Kit.ClickSound(); UI:OpenPlace(self.view or UI:StartView()) end)
     alert:Hide()
     b.alert = alert
     b.cycle, b.cycleClock = 1, 0

@@ -135,7 +135,7 @@ original = S.Game.shot
 
 def shot(self, path, frame_name=None, **kw):
     scene_name[0] = pathlib.Path(path).stem
-    if frame_name in ("KorumHomesteadFrame", "KorumHomesteadReminder", "KorumHomesteadAchievement"):
+    if frame_name in ("KorumHomesteadFrame", "KorumHomesteadReminder", "KorumHomesteadAchievement", "KorumHomesteadCompact"):
         check(self, frame_name)
     return original(self, path, frame_name, **kw)
 
@@ -195,6 +195,10 @@ def extras(out):
     scene("hoje-vila-nova", "today", setup="{}")
     for f in ("home", "away", "work", "quest"):
         scene("cartas-" + f, "inn", f"NS.Rand = function() return 1 end; NS.Dungeons:Send('ragefire', {{'mira'}}); NS.Rand = nil; NS.Inn:Work('elda', 'garden'); NS.UI.innTab = 'followers'; NS.UI.innFilter = '{f}'")
+    for tab in ("today", "garden", "orders", "inn", "more"):
+        scene("compacta-" + tab, "today", "NS.Farm:Plant(1, 3358); NS.Farm:Plant(2, 2447); NS.Rand = function() return 1 end; NS.Dungeons:Send('ragefire', {'mira'}); NS.Rand = nil; NS.Events:Spawn('merchant'); NS.Inn:Work('elda', 'garden')",
+              after=f"NS.UI:ShowCompact('{tab}'); NS.UI.compact.frame:ClearAllPoints(); NS.UI.compact.frame:SetPoint('CENTER')", frame="KorumHomesteadCompact")
+    scene("compacta-vila-nova", "today", setup="{}", after="NS.UI:ShowCompact('today'); NS.UI.compact.frame:ClearAllPoints(); NS.UI.compact.frame:SetPoint('CENTER')", frame="KorumHomesteadCompact")
     for b in ("garden", "mine", "pond", "barn"):
         scene("gaveta-" + b, "village", f"NS.Farm:Plant(1, 2447); NS.Farm:Plant(2, 3358); pcall(NS.Inn.Work, NS.Inn, 'mira', '{b}'); NS.UI.drawer = '{b}'")
     scene("horta-menu", "garden", after="NS.UI.screens.garden:OpenMenu(1)")

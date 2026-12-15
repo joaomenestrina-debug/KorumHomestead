@@ -338,7 +338,7 @@ HOMESTEAD = [line.strip() for line in (ROOT / "KorumHomestead.toc").read_text(en
              if line.strip().endswith(".lua")]
 
 
-def window(path, locale, setup, view, after="", settle=2.0, clock_at=None, before_view="", after_settle=0.6):
+def window(path, locale, setup, view, after="", settle=2.0, clock_at=None, before_view="", after_settle=0.6, frame="KorumHomesteadFrame"):
     """One screen of the window, saved at path: a fresh game with that save, the window open on that view."""
     g = Game(locale, PT_NAMES if locale == "ptBR" else None)
     g.run("math.randomseed(11)")
@@ -355,7 +355,7 @@ def window(path, locale, setup, view, after="", settle=2.0, clock_at=None, befor
     if after:
         g.run(after)
         g.advance(after_settle)
-    return g.shot(path, "KorumHomesteadFrame")
+    return g.shot(path, frame)
 
 
 def homestead(out):
@@ -385,6 +385,9 @@ def homestead(out):
     scene("0c-hoje-primeiro-uso", "ptBR", "{}", "today")
     scene("1-vila-primeiro-uso", "ptBR", "{}", "village")
     scene("1e-estalagem-cartas-fora", "ptBR", mid, "inn", before_view="NS.UI.innTab = 'followers'; NS.UI.innFilter = 'away'")
+    for tab in ("today", "garden", "orders"):
+        scene("1f-compacta-" + tab, "ptBR", mid, "today", frame="KorumHomesteadCompact",
+              after=f"NS.UI:ShowCompact('{tab}'); NS.UI.compact.frame:ClearAllPoints(); NS.UI.compact.frame:SetPoint('CENTER')")
     scene("1b-gaveta-horta", "ptBR", mid, "village", before_view="NS.UI.drawer = 'garden'")
     scene("1c-drawer-mine-english", "enUS", mid, "village", before_view="NS.UI.drawer = 'mine'")
     scene("1d-gaveta-celeiro", "ptBR", mid, "village", before_view="NS.UI.drawer = 'barn'")

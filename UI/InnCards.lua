@@ -49,6 +49,8 @@ local function CardState(fid)
     return "|cff59d973" .. T("cardHome") .. "|r"
 end
 
+P.CardState = CardState
+
 -- the order of the collection: the rooms, then the Lodging
 local function Roster()
     local In = KH.Inn

@@ -71,7 +71,7 @@ local function Build()
 
     card.open = Kit.Button(card, 76, 24, "", function()
         Close()
-        UI:Show(card.view or "village")
+        UI:OpenPlace(card.view or "village")
     end)
     card.open:SetPoint("BOTTOMRIGHT", -12, 9)
     card.open:SetStyle("primary")

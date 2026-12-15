@@ -418,11 +418,14 @@ local function InCombat() return _G.InCombatLockdown and InCombatLockdown() end
 
 function UI:Toggle()
     self:Create()
-    if not self.frame:IsShown() and InCombat() then
+    local compact = KH.db and KH.db.compact and self.ToggleCompact             -- the Settings chose the compact window
+    local shown = self.frame:IsShown() or (self.compact and self.compact.frame:IsShown())
+    if not shown and InCombat() then
         Notice(T("inCombat"))
         KH:Notify(T("inCombat"))
         return
     end
+    if compact and not self.frame:IsShown() then return self:ToggleCompact() end
     if self.frame:IsShown() then self.frame:Hide() else self:Show() end
 end
 
@@ -432,6 +435,7 @@ function UI:Refresh()
         self:RefreshHeader()
         self:RefreshScreen()
     end
+    if self.PaintCompact then self:PaintCompact() end
 end
 -- ----------------------------------------------------------------------------
 -- The clock: the rings move, the badge counts, and a plot that finishes is announced once
@@ -518,4 +522,5 @@ KH:On("GET_ITEM_INFO_RECEIVED", function() UI:Refresh() end)
 -- a fight starts: the window is not in the way
 KH:On("PLAYER_REGEN_DISABLED", function()
     if UI.frame and UI.frame:IsShown() then UI.frame:Hide() end
+    if UI.compact and UI.compact.frame:IsShown() then UI.compact.frame:Hide() end
 end)

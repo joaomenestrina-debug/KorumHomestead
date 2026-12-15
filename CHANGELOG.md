@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0-alpha5
+- A compact window, in the Settings: narrow, with five tabs at the bottom (Today, Garden, Market, Followers, More), to keep in a corner of the screen while playing. "More" opens the full window on any screen.
+- The Guide speaks of "Collect all" on the Today screen.
+
+### Em português
+- Uma janela compacta, nos Ajustes: estreita, com cinco abas embaixo (Hoje, Horta, Mercado, Seguidores, Mais), para deixar num canto da tela enquanto joga. "Mais" abre a janela grande em qualquer tela.
+- O Guia fala do "Recolher tudo" da tela Hoje.
+
 ## 2.4.0-alpha4
 - The Inn shows the followers in cards, with filters (at home, out, working, with a mission) and a summary of the one picked beside them; the ones still to meet wait in grey. The dungeons show the chance as a bar too.
 

@@ -32,6 +32,7 @@ end
 local function Notice(text)
     UI.msg = text or ""
     if UI.win then UI.win:Notice(text) end
+    if UI.CompactNotice then UI:CompactNotice(text) end     -- the compact window has its own line (UI/Compact.lua)
 end
 
 -- every screen starts the same way: one large sentence, one smaller

@@ -79,6 +79,8 @@ local function AwayLines(s)
     return out
 end
 
+P.AwayLines = AwayLines
+
 local function NowLines()
     local out = {}
     local ready, back = KH.Farm:ReadyCount(), KH.Inn:BackCount()
@@ -95,6 +97,8 @@ local function NowLines()
     if #out == 0 then out[1] = {icon = BuildingArt("hall"), text = T("todayNothing")} end
     return out
 end
+
+P.NowLines = NowLines
 
 -- the line of one of the people of the village: about what matters most now. Picked again only when that changes.
 local function Voice()

@@ -23,8 +23,8 @@ local function BuildSettings(win)
         {value = "today", label = T("navToday")}, {value = "village", label = T("navMap")},
     }, function() return KH.db.startMap and "village" or "today" end, function(v) KH.db.startMap = v == "village" or nil end)
     s.start:SetPoint("TOPLEFT", 400, -92)
-    local y = -138
-    local PITCH = 35                     -- eight options and the foot of the screen fit
+    local y = -132
+    local PITCH = 34                     -- nine options and the foot of the screen fit
     s.alerts, y = Kit.Toggle(s.frame, y, W, function() return KH.db.alerts end, function(v) KH.db.alerts = v end, PITCH)
     s.welcome, y = Kit.Toggle(s.frame, y, W, function() return KH.db.welcome end, function(v) KH.db.welcome = v end, PITCH)
     s.minimap, y = Kit.Toggle(s.frame, y, W, function() return not KH.db.minimap.hide end,
@@ -38,6 +38,11 @@ local function BuildSettings(win)
     s.remind, y = Kit.Toggle(s.frame, y, W, function() return (KH.db.adventure or {}).remind ~= false end,
         function(v) KH.db.adventure = KH.db.adventure or {}; KH.db.adventure.remind = v and true or false end, PITCH)
     s.mayor, y = Kit.Toggle(s.frame, y, W, function() return KH.db.mayor ~= false end, function(v) KH.db.mayor = v and true or false end, PITCH)
+    -- the compact window (2.4): turned on, it takes the place of this one at once
+    s.compact, y = Kit.Toggle(s.frame, y, W, function() return KH.db.compact and true or false end, function(v)
+        KH.db.compact = v or nil
+        if v then UI:ShowCompact("more") end
+    end, PITCH)
     s.about = Kit.Text(s.frame, 10, C.textMuted)
     s.about:SetPoint("BOTTOMLEFT", 0, 12)
     s.news = Kit.Button(s.frame, 170, 30, "", function() UI:ShowNews(false) end)
@@ -47,7 +52,7 @@ local function BuildSettings(win)
         self.head:SetText(T("settingsH"))
         self.sub:SetText(T("settingsS"))
         self.langLabel:SetText(T("language"))
-        for _, spec in ipairs({{self.alerts, "optAlerts"}, {self.welcome, "optWelcome"}, {self.minimap, "optMinimap"}, {self.bubble, "optBubble"}, {self.label, "optLabel"}, {self.adventure, "optAdventure"}, {self.remind, "optRemind"}, {self.mayor, "optMayor"}}) do
+        for _, spec in ipairs({{self.alerts, "optAlerts"}, {self.welcome, "optWelcome"}, {self.minimap, "optMinimap"}, {self.bubble, "optBubble"}, {self.label, "optLabel"}, {self.adventure, "optAdventure"}, {self.remind, "optRemind"}, {self.mayor, "optMayor"}, {self.compact, "optCompact"}}) do
             spec[1].label:SetText(T(spec[2]))
             spec[1].desc:SetText(T(spec[2] .. "D"))
             spec[1]:Sync()

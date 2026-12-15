@@ -39,6 +39,7 @@ UI/Garden.lua
 UI/Barn.lua
 UI/Market.lua
 UI/Settings.lua
+UI/Compact.lua
 UI/Drawer.lua
 UI/Village.lua
 UI/Hall.lua
