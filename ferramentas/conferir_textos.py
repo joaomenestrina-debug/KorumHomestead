@@ -188,8 +188,11 @@ def extras(out):
             return
         S.window(out / f"x-{name}.png", "ptBR", setup, view, before_view=full + "; " + before, **kw)
 
-    for view in ("village", "hall", "garden", "barn", "orders", "mine", "pond", "workshop", "inn", "settings", "guide"):
+    for view in ("today", "village", "hall", "garden", "barn", "orders", "mine", "pond", "workshop", "inn", "settings", "guide"):
         scene("topo-" + view, view)
+    scene("hoje-fora", "today", "NS.Farm:Plant(1, 2447); NS.Events:Spawn('merchant'); NS.Events:Spawn('caravan'); NS.Rand = function() return 1 end; NS.Dungeons:Send('ragefire', {'mira'}); NS.Rand = nil; for _, r in ipairs({'heal', 'stew'}) do NS.Workshop:Craft(r) end; NS.db.work = {id = 'barn', at = NS.Now(), time = 7200}",
+          after="NS.UI.awaySummary = {seconds = 99 * 3600, ready = 8, back = 3, visitors = 2, goods = {{id = 'ore', n = 999999}, {id = 'fish', n = 999999}, {id = 'heal', n = 99}}, built = {{id = 'workshop', level = 10}}, missed = {'merchant', 'caravan'}}; NS.UI:Refresh()")
+    scene("hoje-vila-nova", "today", setup="{}")
     scene("horta-menu", "garden", after="NS.UI.screens.garden:OpenMenu(1)")
     for tab in ("herbs", "raw", "alchemy", "cooking", "smithing", "gear"):
         scene("celeiro-" + tab, "barn", f"NS.db.goods.core = 9; NS.db.goods.quelserrar = 1; NS.db.goods.onyxcloak = 1; NS.UI.barnTab = '{tab}'")

@@ -27,7 +27,14 @@ class Base(unittest.TestCase):
         self.lua.execute("KorumHomesteadFrame:Hide(); KorumHomesteadFrame:GetScript('OnHide')(KorumHomesteadFrame)")
 
     def card(self):
-        return self.ev("NS.UI.away ~= nil and NS.UI.away:IsShown()")
+        """The top of "Today" tells what happened while away (2.4: the card became the top of the first screen)."""
+        return self.ev("NS.UI.view == 'today' and NS.UI.awaySummary ~= nil")
+
+    def reopen(self):
+        self.lua.execute("NS.UI:Show()")
+
+    def line(self, i):
+        return self.ev(f"NS.UI.screens.today.lines[{i}].text:GetText()")
 
 
 class AwayCard(Base):
@@ -40,53 +47,58 @@ class AwayCard(Base):
             NS.db.goods.fish = 10; NS.Rand = function() return 1 end; assert(NS.Dungeons:Send('ragefire', {'mira'})); NS.Rand = nil
         """)
 
-    def test_the_card_opens_after_eight_hours_and_collects_everything(self):
+    def test_today_tells_what_happened_after_eight_hours_and_collects_everything(self):
         self.village()
         self.open("village")
         self.close()
         self.lua.execute(f"NOW = NOW + 8 * {HOUR}")
-        self.open("village")
+        self.reopen()
         self.assertTrue(self.card())
-        self.assertEqual(self.ev("NS.UI.away.card.lines[1].text:GetText()"), "2 plots are ready to harvest")
-        self.assertEqual(self.ev("NS.UI.away.card.lines[2].text:GetText()"), "1 group came back from a dungeon")
-        self.assertEqual(self.ev("NS.UI.away.card.lines[3].text:GetText()"), "Made:")
-        self.assertTrue(self.ev("NS.UI.away.card.collect.enabledState"))
-        self.press("NS.UI.away.card.collect")
+        self.assertEqual(self.ev("NS.UI.screens.today.head:GetText()"), "While you were away")
+        self.assertEqual(self.line(1), "2 plots are ready to harvest")
+        self.assertEqual(self.line(2), "1 group came back from a dungeon")
+        self.assertTrue(self.line(3).startswith("Made: +"))
+        self.assertTrue(self.ev("NS.UI.screens.today.collect.enabledState"))
+        self.press("NS.UI.screens.today.collect")
         self.assertFalse(self.card())
         self.assertEqual(self.ev("NS.Farm:ReadyCount()"), 0)
         self.assertEqual(self.ev("NS.Inn:BackCount()"), 0)
 
-    def test_a_short_time_away_shows_no_card(self):
+    def test_a_short_time_away_tells_nothing(self):
         self.village()
         self.open("village")
         self.close()
         self.lua.execute("NOW = NOW + 600")
-        self.open("village")
+        self.reopen()
         self.assertFalse(self.card())
+        self.assertEqual(self.ev("NS.UI.view"), "today")
+        self.assertEqual(self.ev("NS.UI.screens.today.head:GetText()"), "Your village today")
 
-    def test_the_first_opening_after_the_update_shows_no_card(self):
+    def test_the_first_opening_after_the_update_tells_nothing(self):
         self.village()
         self.lua.execute(f"NOW = NOW + 8 * {HOUR}")
-        self.open("village")
+        self.reopen()
         self.assertFalse(self.card())
 
-    def test_close_only_closes(self):
+    def test_the_map_button_only_opens_the_map(self):
         self.village()
         self.open("village")
         self.close()
         self.lua.execute(f"NOW = NOW + 8 * {HOUR}")
-        self.open("village")
-        self.press("NS.UI.away.card.close")
-        self.assertFalse(self.card())
+        self.reopen()
+        self.press("NS.UI.screens.today.map")
+        self.assertEqual(self.ev("NS.UI.view"), "village")
         self.assertEqual(self.ev("NS.Farm:ReadyCount()"), 2)
 
-    def test_the_card_reminds_the_order_of_the_day(self):
-        self.village()
-        self.open("village")
-        self.close()
-        self.lua.execute(f"NOW = NOW + 8 * {HOUR}")
-        self.open("village")
-        texts = [self.ev(f"NS.UI.away.card.lines[{i}].text:GetText()") for i in range(1, 7)]
+    def test_the_settings_can_open_the_window_on_the_map(self):
+        self.lua.execute("NS.db.startMap = true")
+        self.reopen()
+        self.assertEqual(self.ev("NS.UI.view"), "village")
+
+    def test_today_reminds_the_order_of_the_day(self):
+        self.lua.execute("NS.db.buildings.market = 1")
+        self.reopen()
+        texts = [self.line(i) for i in range(1, 4)]
         self.assertIn("The order of the day is waiting at the Market", texts)
 
 

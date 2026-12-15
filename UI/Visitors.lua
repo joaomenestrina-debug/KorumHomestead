@@ -11,6 +11,7 @@ local GoodTex, BuildingArt = P.GoodTex, P.BuildingArt
 -- ----------------------------------------------------------------------------
 local CARD_H, CARD_GAP = 186, 10
 local PORTRAIT = {urgent = "visitor_messenger", merchant = "visitor_merchant", caravan = "visitor_caravan"}
+P.VISITOR_PORTRAIT = PORTRAIT
 
 -- what a key is called and shows: a herb (item id) or a good (ore, fish, a rare find, a Workshop item)
 local function Name(key)

@@ -380,6 +380,9 @@ def homestead(out):
             " snapshot = {goods = {ore = 0, fish = 0, heal = 2}, buildings = {hall = 4, garden = 4, barn = 3, market = 2, mine = 2, pond = 3, workshop = 2, inn = 3}},"
             f" made = {{mine = {now - 8 * 3600}, pond = {now - 8 * 3600}}},"
             " followers = {[1] = {done = 0, mission = {kind = 'short', at = " + str(now - 8 * 3600) + ", time = 1800}}}}")
+    scene("0-hoje", "ptBR", mid, "today")
+    scene("0b-today-english", "enUS", mid, "today")
+    scene("0c-hoje-primeiro-uso", "ptBR", "{}", "today")
     scene("1-vila-primeiro-uso", "ptBR", "{}", "village")
     scene("2-vila-em-jogo", "ptBR", mid, "village")
     first = mid.replace("seen = {hall = true, garden = true, barn = true, market = true, mine = true, pond = true, workshop = true, inn = true}", "seen = {}")

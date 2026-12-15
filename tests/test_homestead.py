@@ -503,7 +503,8 @@ class Homestead(unittest.TestCase):
 
     def test_the_village_is_the_first_screen_and_every_building_is_a_door(self):
         self.lua.execute("SlashCmdList.KORUMHOMESTEAD('')")
-        self.assertEqual(self.ev("NS.UI.view"), "village")
+        self.assertEqual(self.ev("NS.UI.view"), "today")                  # 2.4: the window opens on "Today"
+        self.press("NS.UI.navItems.village")
         v = "NS.UI.screens.village"
         self.assertEqual(self.ev(v + ".head:GetText()"), "Welcome to your village")
         self.assertTrue(self.ev(v + ".spots.garden.calls"))           # the first step points at the Garden
@@ -645,6 +646,7 @@ class Homestead(unittest.TestCase):
     def test_the_window_works_on_every_tab_without_commands(self):
         self.lua.execute("NS.db.coins = 500; SlashCmdList.KORUMHOMESTEAD('')")
         self.assertTrue(self.ev("KorumHomesteadFrame:IsShown()"))
+        self.press("NS.UI.navItems.village")
         self.press("NS.UI.screens.village.spots.garden")
         self.press("NS.UI.screens.garden.tiles[1]")                  # plant
         self.lua.execute("NS.UI.screens.garden:PlantFromMenu(NS.db.selected)")   # the seed menu: the chosen seed

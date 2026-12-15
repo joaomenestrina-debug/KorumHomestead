@@ -38,7 +38,7 @@ Cada etapa termina jogável, com testes e o verificador de textos em 0, e sai nu
 | Etapa | Conteúdo | Pacote | Data proposta |
 |---|---|---|---|
 | **I1. Base** ✅ 14/12 no ramo `claude/interface` | Peças novas no `Kit.lua` (menu lateral, cartão, etiqueta, anel de progresso, gaveta, barra "Agora"); janela de 960 × 640; o menu lateral no lugar das abas, com as telas de hoje dentro dele, sem mudar o que cada uma mostra | `v2.4.0-alpha1` | dom 17/01 |
-| **I2. "Hoje" e "Agora"** | A tela inicial nova; o "Coletar tudo"; a barra "Agora" em todas as telas; o "Enquanto você esteve fora" passa a ser o alto da tela "Hoje" | `v2.4.0-alpha2` | dom 24/01 |
+| **I2. "Hoje" e "Agora"** ✅ 15/12 no ramo `claude/interface` | A tela inicial nova; o "Coletar tudo"; a barra "Agora" em todas as telas; o "Enquanto você esteve fora" passa a ser o alto da tela "Hoje" | `v2.4.0-alpha2` | dom 24/01 |
 | **I3. Mapa com gaveta** | Avisos sobre as construções; Horta, Mina, Lagoa e Celeiro abrem na gaveta; o resto abre a tela inteira, como hoje | `v2.4.0-alpha3` | dom 31/01 |
 | **I4. Estalagem em cartas** | Cartas dos seguidores com filtros (em casa, fora, trabalhando, com missão) e a ficha ao lado; masmorras em linhas com a chance em barra (modelo 5) | `v2.4.0-alpha4` | dom 07/02 |
 | **I5. Janela compacta e acabamento** | A compacta nos Ajustes; Guia, ajuda (?) e Novidades revistos para a interface nova; medição com o robô | `v2.4.0-alpha5` | dom 14/02 |

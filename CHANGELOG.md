@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0-alpha2
+- The window opens on "Today": what is ready, the Market orders, the groups and the visitor on one screen, with "Collect all" (it harvests the Garden and brings the groups in). The Settings can open it on the map.
+- The "Now" bar, at the foot of every screen, shows what is running: the Garden, the next group to come back, the Workshop and the work in the Hall. A click opens each one.
+
+### Em português
+- A janela abre em "Hoje": o que está pronto, as encomendas do Mercado, os grupos e o visitante numa tela só, com "Recolher tudo" (colhe a Horta e recebe os grupos). Nos Ajustes dá para abrir no mapa.
+- A barra "Agora", no pé de todas as telas, mostra o que está correndo: a Horta, o próximo grupo a voltar, a Oficina e a obra da Sede. Um clique abre cada um.
+
 ## 2.4.0-alpha1
 - A new window, larger, with a menu on the left: the places of the village in groups (Village, Production, Trade, Adventure), with a number where something waits.
 - A building not built yet is grey in the menu and opens the Hall, where it is built. The achievements and the settings moved to the bottom of the menu.

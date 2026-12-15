@@ -14,6 +14,7 @@ local BUILDERS = P.builders
 local RAIL_W = 184
 local NAV = {
     {head = "navVillage"},
+    {id = "today", icon = "today", label = "navToday"},
     {id = "village", icon = "map", label = "navMap"},
     {id = "hall", label = "b_hall"},
     {head = "navProduction"},
@@ -33,11 +34,22 @@ local NAV = {
 -- the screens with no line of their own light the line they are reached from
 local PARENT = {visitors = "village"}
 UI.NAV = NAV
+function UI:NavItem(id)
+    for _, n in ipairs(NAV) do
+        if n.id == id then return n end
+    end
+    return {id = id}
+end
+
+-- the screen the window opens on: "Today", or the map when the Settings say so
+function UI:StartView()
+    return KH.db and KH.db.startMap and "village" or "today"
+end
 function UI:Create()
     if self.win then return end
     local win = Kit.Window({
         name = "KorumHomesteadFrame", width = WIDTH, height = HEIGHT,
-        title = "|cff40d9c4Korum|r Homestead", logo = Kit.LOGO, rail = RAIL_W,
+        title = "|cff40d9c4Korum|r Homestead", logo = Kit.LOGO, rail = RAIL_W, footer = UI.NOW_H,
         onSelect = function(id) UI:OnSelect(id) end,
         closeTip = function() return T("close") end,
     })
@@ -49,6 +61,7 @@ function UI:Create()
     self.frame:SetScript("OnHide", function(...)
         if onHide then onHide(...) end
         if KH.db then KH.Away:Mark() end
+        UI.awaySummary = nil
     end)
 
     -- the header keeps the two numbers of the game in sight on every screen: the coins and the level
@@ -161,6 +174,8 @@ function UI:Create()
             self.navItems[n.id] = item
         end
     end
+    self:BuildNow()
+
     -- what is left of the header after its buttons: the notices of the window fit there
     win.noticeRoom = function()
         return math.floor((zoom:GetLeft() or 0) - (h:GetLeft() or 0) - 16)
@@ -283,8 +298,11 @@ function UI:RefreshHeader()
         nav.orders:SetBadge(V:Level("market") > 0 and orders)
         nav.barn:SetBadge(self:Step() == "sell")
         nav.garden:SetBadge(V:Level("garden") > 0 and KH.Farm:ReadyCount())
+        local today = KH.Farm:ReadyCount() + KH.Inn:BackCount()
+        nav.today:SetBadge(today > 0 and today)
     end
     self:PaintRail()
+    self:PaintNow()
 end
 
 -- the language changed: the words of the tabs and of the open screen are written again
@@ -386,10 +404,14 @@ function UI:Show(view)
         -- what changed while the window was closed is simply shown, not animated
         self.coinsSeen, self.levelSeen = nil, nil
         Notice("")
+        -- if it was closed long enough, the top of "Today" tells what happened; the stamp starts again from now
+        local away = KH.db and KH.Away:Summary()
+        if KH.db then KH.Away:Mark() end
         self.frame:Show()
+        self.awaySummary = away
+        if away and not view then view = "today" end
     end
-    self.win:Select(view or "village")
-    if opening then self:AwayOnOpen() end
+    self.win:Select(view or self:StartView())
 end
 
 local function InCombat() return _G.InCombatLockdown and InCombatLockdown() end
