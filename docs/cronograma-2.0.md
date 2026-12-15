@@ -175,7 +175,7 @@ gantt
 
 | Ordem sugerida | Conteúdo | Observação |
 |---|---|---|
-| 0 | **2.4: interface nova, estilo app** ([`plano-interface-2.4.md`](plano-interface-2.4.md)) | proposta de 14/12; alphas de 17/01 a 14/02, Release 21/02 |
+| 0 | **2.4: interface nova, estilo app** ([`plano-interface-2.4.md`](plano-interface-2.4.md)) | aprovado em 14/12; alphas de 17/01 a 14/02, Release 21/02 |
 | 1 | **Social na guilda:** "Lendário encontrado!" e a vila dos outros | antes, testar se o Forever aceita mensagens de addon na guilda; ranking online fica fora (decisão de 22/11) |
 | 2 | Atributos do personagem, temporadas, mais festas | do plano antigo |
 | 3 | Polimento: som, animação | — |

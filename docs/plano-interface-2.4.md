@@ -1,6 +1,6 @@
 # Plano da 2.4: a interface nova, estilo app
 
-*Proposta de 14/12/2026, por Korum. Base: os cinco modelos de [`propostas/interface-app`](propostas/interface-app/README.md),
+*Aprovado pelo dono em 14/12/2026, com as cinco recomendações da §2. Escrito por Korum. Base: os cinco modelos de [`propostas/interface-app`](propostas/interface-app/README.md),
 que o dono aprovou em 14/12. Começa depois da Release 2.3.0 (proposta para 10/01).*
 
 ## 1. O que muda
@@ -21,9 +21,9 @@ A 2.4 junta os cinco modelos numa interface só:
 
 O jogo não muda: as regras, os números e os saves continuam os mesmos. Só a forma de ver e de chegar a cada coisa.
 
-## 2. Decisões para o dono
+## 2. Decisões do dono (todas aprovadas em 14/12, como recomendado)
 
-| # | Pergunta | Recomendação |
+| # | Pergunta | Decisão |
 |---|---|---|
 | 1 | **Tamanho da janela:** 960 × 640 com zoom de 100% (o zoom de 60% a 150% continua) | Sim. Numa tela de 1080p ela ocupa metade da largura; quem achar grande diminui o zoom ou usa a compacta |
 | 2 | **O que o "Coletar tudo" faz:** colher a Horta e receber os grupos que voltaram (como já faz o "Enquanto você esteve fora") | Só isso. Entregar encomendas e vender ficam com um botão cada, para ninguém gastar sem querer o que guardava |
