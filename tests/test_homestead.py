@@ -726,7 +726,10 @@ class Homestead(unittest.TestCase):
         self.lua.execute("NS.db.tutorial.done = true; NS.Farm:PlantAll(2447); NOW = NOW + 60; "
                          "local o = NS.db.orders[1]; NS.db.crops[o.plant] = o.qty; NS.UI:Refresh()")
         self.assertTrue(self.ev(nav + ".garden.badge:IsShown()"))
-        self.assertEqual(self.ev(nav + ".orders.badge.text:GetText()"), "1")
+        # the orders are drawn at random: two may want the same herb, so the count is checked against the Market itself
+        ready = self.ev("(function() local n = NS.Daily:CanDeliver() and 1 or 0; for i = 1, NS.Data.ORDER_SLOTS do if NS.Orders:CanDeliver(i) then n = n + 1 end end; return n end)()")
+        self.assertGreaterEqual(ready, 1)
+        self.assertEqual(self.ev(nav + ".orders.badge.text:GetText()"), str(ready))
 
     def test_the_window_closes_with_escape_and_fits_the_screen(self):
         self.open()
