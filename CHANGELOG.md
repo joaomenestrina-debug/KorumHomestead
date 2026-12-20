@@ -1,45 +1,25 @@
 # Changelog
 
-## 2.4.0-alpha5
-- A compact window, in the Settings: narrow, with five tabs at the bottom (Today, Garden, Market, Followers, More), to keep in a corner of the screen while playing. "More" opens the full window on any screen.
-- The Guide speaks of "Collect all" on the Today screen.
-
-### Em português
-- Uma janela compacta, nos Ajustes: estreita, com cinco abas embaixo (Hoje, Horta, Mercado, Seguidores, Mais), para deixar num canto da tela enquanto joga. "Mais" abre a janela grande em qualquer tela.
-- O Guia fala do "Recolher tudo" da tela Hoje.
-
-## 2.4.0-alpha4
-- The Inn shows the followers in cards, with filters (at home, out, working, with a mission) and a summary of the one picked beside them; the ones still to meet wait in grey. The dungeons show the chance as a bar too.
-
-### Em português
-- A Estalagem mostra os seguidores em cartas, com filtros (em casa, fora, trabalhando, com missão) e o resumo de quem foi escolhido ao lado; os que faltam encontrar esperam em cinza. As masmorras mostram a chance também numa barra.
-
-## 2.4.0-alpha3
-- On the map, a notice over each building says what waits there. The Garden, the Mine, the Pond and the Barn open in a drawer under the map: plant and harvest there without leaving it.
-
-### Em português
-- No mapa, um aviso sobre cada construção diz o que espera lá. A Horta, a Mina, a Lagoa e o Celeiro abrem numa gaveta embaixo do mapa: dá para plantar e colher ali, sem sair dele.
-
-## 2.4.0-alpha2
-- The window opens on "Today": what is ready, the Market orders, the groups and the visitor on one screen, with "Collect all" (it harvests the Garden and brings the groups in). The Settings can open it on the map.
-- The "Now" bar, at the foot of every screen, shows what is running: the Garden, the next group to come back, the Workshop and the work in the Hall. A click opens each one.
-
-### Em português
-- A janela abre em "Hoje": o que está pronto, as encomendas do Mercado, os grupos e o visitante numa tela só, com "Recolher tudo" (colhe a Horta e recebe os grupos). Nos Ajustes dá para abrir no mapa.
-- A barra "Agora", no pé de todas as telas, mostra o que está correndo: a Horta, o próximo grupo a voltar, a Oficina e a obra da Sede. Um clique abre cada um.
-
 ## 2.4.0-alpha1
 - A new window, larger, with a menu on the left: the places of the village in groups (Village, Production, Trade, Adventure), with a number where something waits.
 - A building not built yet is grey in the menu and opens the Hall, where it is built. The achievements and the settings moved to the bottom of the menu.
+- The window opens on "Today": what is ready, the Market orders, the groups and the visitor on one screen, with "Collect all" (it harvests the Garden and brings the groups in). The Settings can open it on the map.
+- The "Now" bar, at the foot of every screen, shows what is running: the Garden, the next group to come back, the Workshop and the work in the Hall. A click opens each one.
+- On the map, a notice over each building says what waits there. The Garden, the Mine, the Pond and the Barn open in a drawer under the map: plant and harvest there without leaving it.
+- The Inn shows the followers in cards, with filters (at home, out, working, with a mission) and a summary of the one picked beside them; the ones still to meet wait in grey. The dungeons show the chance as a bar too.
+- A compact window, in the Settings: narrow, with five tabs at the bottom (Today, Garden, Market, Followers, More), to keep in a corner of the screen while playing. "More" opens the full window on any screen.
+- The Guide speaks of "Collect all" on the Today screen.
+- The personal mission no longer stops on "has to be in a room and free": a follower at work leaves it to go, the screen says why when someone cannot go, and the sheet shows where each one works.
 
 ### Em português
 - Janela nova, maior, com um menu à esquerda: os lugares da vila em grupos (Vila, Produção, Comércio, Aventura), com um número onde algo espera.
 - Uma construção ainda não feita fica cinza no menu e abre a Sede, onde ela é construída. As conquistas e os ajustes foram para o pé do menu.
-
-## 2.3.0-alpha3
-- The personal mission no longer stops on "has to be in a room and free": a follower at work leaves it to go, the screen says why when someone cannot go, and the sheet shows where each one works.
-
-### Em português
+- A janela abre em "Hoje": o que está pronto, as encomendas do Mercado, os grupos e o visitante numa tela só, com "Recolher tudo" (colhe a Horta e recebe os grupos). Nos Ajustes dá para abrir no mapa.
+- A barra "Agora", no pé de todas as telas, mostra o que está correndo: a Horta, o próximo grupo a voltar, a Oficina e a obra da Sede. Um clique abre cada um.
+- No mapa, um aviso sobre cada construção diz o que espera lá. A Horta, a Mina, a Lagoa e o Celeiro abrem numa gaveta embaixo do mapa: dá para plantar e colher ali, sem sair dele.
+- A Estalagem mostra os seguidores em cartas, com filtros (em casa, fora, trabalhando, com missão) e o resumo de quem foi escolhido ao lado; os que faltam encontrar esperam em cinza. As masmorras mostram a chance também numa barra.
+- Uma janela compacta, nos Ajustes: estreita, com cinco abas embaixo (Hoje, Horta, Mercado, Seguidores, Mais), para deixar num canto da tela enquanto joga. "Mais" abre a janela grande em qualquer tela.
+- O Guia fala do "Recolher tudo" da tela Hoje.
 - A missão pessoal não trava mais em "precisa estar num quarto e livre": quem está trabalhando sai do trabalho para ir, a tela explica quando alguém não pode ir, e a ficha mostra onde cada um trabalha.
 
 ## 2.3.0-alpha2

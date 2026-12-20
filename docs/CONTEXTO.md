@@ -3,7 +3,7 @@
 **Leia antes [`conhecimento.md`](conhecimento.md) (a base de conhecimento) e depois este arquivo, antes de qualquer trabalho no Korum Homestead.** Ele existe para ninguém precisar reler o projeto
 inteiro. Quem terminar uma tarefa atualiza as seções 1 e 2 no mesmo commit/pull request.
 
-*Última atualização: 15/12/2026, por Korum (as cinco etapas da 2.4 no ramo `claude/interface`).*
+*Última atualização: 20/12/2026, por Korum (interface 2.4 publicada como `v2.4.0-alpha1`).*
 
 ---
 
@@ -27,7 +27,7 @@ inteiro. Quem terminar uma tarefa atualiza as seções 1 e 2 no mesmo commit/pul
 | **2.4 · I2** | **Feita no ramo `claude/interface`** (15/12): a janela abre na tela "Hoje" (`UI/Today.lua`), com o "Enquanto você esteve fora" no alto (o cartão por cima da janela saiu), "Recolher tudo" (Horta e grupos), Horta, Mina e Lagoa, encomendas com "Entregar", grupos, visitante e a fala de um personagem; a barra "Agora" (`UI/Now.lua`, `Kit.Window` com `footer`) no pé de todas as telas; nos Ajustes, "Abrir a janela em: Hoje / Mapa" (`db.startMap`). Sai como `v2.4.0-alpha2` |
 | **2.4 · I3** | **Feita no ramo `claude/interface`** (15/12): no mapa, o que espera em cada construção virou um aviso sobre ela (a placa ficou só com nome e nível); Horta, Mina, Lagoa e Celeiro abrem numa gaveta sob o mapa (`UI/Drawer.lua`), que sobe o mapa para o alto da tela: canteiros clicáveis (planta a semente escolhida), estoque e ritmo da Mina e da Lagoa, espaços do Celeiro, e o botão "Tela inteira". Durante os primeiros passos as construções abrem a tela inteira, onde o tutorial fala. Sai como `v2.4.0-alpha3` |
 | **2.4 · I4** | **Feita no ramo `claude/interface`** (15/12): a aba Seguidores da Estalagem virou uma coleção de cartas (`UI/InnCards.lua`): quartos, depois o Alojamento, depois os que faltam encontrar em cinza, 12 por página; filtros Todos, Em casa, Fora, Trabalho e Missão; à direita, o resumo de quem foi escolhido (habilidades, equipamento, promoção ou missão) e "Abrir a ficha", que abre a ficha inteira de antes. Na aba Masmorras, a chance ganhou uma barra. Sai como `v2.4.0-alpha4`. |
-| **2.4 · I5** | **Feita no ramo `claude/interface`** (15/12): a janela compacta (`UI/Compact.lua`, modelo 3), uma janela de 360 px que se liga nos Ajustes ("Janela compacta") e passa a abrir pelo ícone, pela bolha e pelo `/kh`; cinco abas embaixo (Hoje, Horta, Mercado, Seguidores, Mais) com listas de uma ação por linha e a contagem do que espera; "Mais" abre a janela grande em qualquer tela. O verificador mede a compacta (cenas `compacta-*`). Guia e Novidades revistos. Sai como `v2.4.0-alpha5`. Juntada na `main` em 15/12 com o ok do dono: a interface nova está pronta para o próximo pacote |
+| **2.4 · I5** | **Feita no ramo `claude/interface`** (15/12): a janela compacta (`UI/Compact.lua`, modelo 3), uma janela de 360 px que se liga nos Ajustes ("Janela compacta") e passa a abrir pelo ícone, pela bolha e pelo `/kh`; cinco abas embaixo (Hoje, Horta, Mercado, Seguidores, Mais) com listas de uma ação por linha e a contagem do que espera; "Mais" abre a janela grande em qualquer tela. O verificador mede a compacta (cenas `compacta-*`). Guia e Novidades revistos. Sai como `v2.4.0-alpha5`. Juntada na `main` em 15/12 e publicada em 20/12 como `v2.4.0-alpha1`, o pacote da semana, com o ok do dono: um pacote só com as cinco etapas e a `2.3.0-alpha3`, que não tinha saído (as seções do CHANGELOG viraram uma) |
 
 ### Sprint 1: andamento (alpha1 em 29/11)
 
