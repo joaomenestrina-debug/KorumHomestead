@@ -63,7 +63,7 @@ class Visitors(unittest.TestCase):
         self.open("village")
         self.lua.execute("KorumHomesteadFrame:Hide(); KorumHomesteadFrame:GetScript('OnHide')(KorumHomesteadFrame)")
         self.lua.execute(f"NS.Events:Spawn('merchant'); NOW = NOW + 3 * {HOUR}; NS.db.events.nextAt = NOW + 99999; NS.Events:Update()")
-        self.lua.execute("NS.UI:Show()")
+        self.lua.execute("NS.UI:Show('today')")
         texts = [self.ev(f"NS.UI.screens.today.lines[{i}].text:GetText()") for i in range(1, 4)]
         self.assertIn("The generous merchant left", texts)
 

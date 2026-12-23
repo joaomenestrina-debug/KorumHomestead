@@ -689,16 +689,7 @@ function Kit.Window(spec)
         end, function() notice:SetAlpha(0); self.noticeAnim = nil end, true)
     end
 
-    -- the strip at the foot (spec.footer: its height), under every screen: the "Now" bar of the window
     local bottom = 22
-    if spec.footer then
-        local footer = CreateFrame("Frame", nil, f)
-        footer:SetPoint("BOTTOMLEFT", left + 24, 14)
-        footer:SetPoint("BOTTOMRIGHT", -Kit.PAD, 14)
-        footer:SetHeight(spec.footer)
-        win.footer = footer
-        bottom = 14 + spec.footer + 12
-    end
 
     -- content
     local top = Kit.HEADER_H + 12

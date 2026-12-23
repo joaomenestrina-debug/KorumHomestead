@@ -200,7 +200,7 @@ function LIST.garden()
                     local ok, why = KH.Farm:Plant(i, db.selected)
                     if not ok then Notice(Reason(why)) end
                     UI:Refresh()
-                end, label = T("drawerPlant")}
+                end, label = T("compactPlant")}
         else
             plots[#plots + 1] = {plant = plot.plant, title = D.Name(plot.plant), sub = KH.Duration(left), bar = part}
         end
@@ -279,7 +279,7 @@ function LIST.inn()
         local q = P.QUALITY[f.quality] or C.text
         out[#out + 1] = {icon = P.FollowerPortrait(fid), round = true,
             title = Hex(q) .. T("fol_" .. fid) .. "|r  |cffa8adb8" .. T("q_" .. f.quality) .. " · " .. f.level .. "|r",
-            sub = P.CardState(fid), go = function() UI.innPick = fid; UI.innFollower = fid; UI.innTab = "followers"; UI:CompactOpen("inn") end}
+            sub = P.CardState(fid), go = function() UI.innFollower = fid; UI.innTab = "followers"; UI:CompactOpen("inn") end}
     end
     return out
 end

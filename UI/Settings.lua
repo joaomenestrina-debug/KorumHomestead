@@ -16,12 +16,12 @@ local function BuildSettings(win)
         {value = "auto", label = T("langAuto")}, {value = "enUS", label = "English"}, {value = "ptBR", label = "Português"},
     }, function() return KH.db.lang end, function(v) KH.db.lang = v; UI:Relabel() end)
     s.lang:SetPoint("TOPLEFT", 0, -92)
-    -- the screen the window opens on (2.4): "Today" or the map
+    -- the screen the window opens on (2.4): the map or "Today"
     s.startLabel = Kit.Text(s.frame, 11, C.textMuted)
     s.startLabel:SetPoint("TOPLEFT", 400, -72)
     s.start = Kit.Segmented(s.frame, 300, {
-        {value = "today", label = T("navToday")}, {value = "village", label = T("navMap")},
-    }, function() return KH.db.startMap and "village" or "today" end, function(v) KH.db.startMap = v == "village" or nil end)
+        {value = "village", label = T("navMap")}, {value = "today", label = T("navToday")},
+    }, function() return KH.db.startToday and "today" or "village" end, function(v) KH.db.startToday = v == "today" or nil end)
     s.start:SetPoint("TOPLEFT", 400, -92)
     local y = -132
     local PITCH = 34                     -- nine options and the foot of the screen fit
@@ -60,8 +60,8 @@ local function BuildSettings(win)
         self.lang.buttons[1].label:SetText(T("langAuto"))
         self.lang:Sync()
         self.startLabel:SetText(T("optStart"))
-        self.start.buttons[1].label:SetText(T("navToday"))
-        self.start.buttons[2].label:SetText(T("navMap"))
+        self.start.buttons[1].label:SetText(T("navMap"))
+        self.start.buttons[2].label:SetText(T("navToday"))
         self.start:Sync()
         self.about:SetText(T("about", KH.version))
         self.news:SetLabel(T("newsOpen"))

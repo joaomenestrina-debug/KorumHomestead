@@ -199,8 +199,7 @@ def extras(out):
         scene("compacta-" + tab, "today", "NS.Farm:Plant(1, 3358); NS.Farm:Plant(2, 2447); NS.Rand = function() return 1 end; NS.Dungeons:Send('ragefire', {'mira'}); NS.Rand = nil; NS.Events:Spawn('merchant'); NS.Inn:Work('elda', 'garden')",
               after=f"NS.UI:ShowCompact('{tab}'); NS.UI.compact.frame:ClearAllPoints(); NS.UI.compact.frame:SetPoint('CENTER')", frame="KorumHomesteadCompact")
     scene("compacta-vila-nova", "today", setup="{}", after="NS.UI:ShowCompact('today'); NS.UI.compact.frame:ClearAllPoints(); NS.UI.compact.frame:SetPoint('CENTER')", frame="KorumHomesteadCompact")
-    for b in ("garden", "mine", "pond", "barn"):
-        scene("gaveta-" + b, "village", f"NS.Farm:Plant(1, 2447); NS.Farm:Plant(2, 3358); pcall(NS.Inn.Work, NS.Inn, 'mira', '{b}'); NS.UI.drawer = '{b}'")
+    scene("mapa-replantar", "village", "NS.db.plots = {}")
     scene("horta-menu", "garden", after="NS.UI.screens.garden:OpenMenu(1)")
     for tab in ("herbs", "raw", "alchemy", "cooking", "smithing", "gear"):
         scene("celeiro-" + tab, "barn", f"NS.db.goods.core = 9; NS.db.goods.quelserrar = 1; NS.db.goods.onyxcloak = 1; NS.UI.barnTab = '{tab}'")

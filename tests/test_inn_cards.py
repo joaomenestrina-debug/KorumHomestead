@@ -1,4 +1,4 @@
-"""2.4, step I4: the followers in cards, the filters and the summary beside them (docs/plano-interface-2.4.md)."""
+"""2.4, step I4: the followers in cards, and the filters (docs/plano-interface-2.4.md)."""
 import pathlib
 import sys
 import unittest
@@ -20,7 +20,7 @@ class InnCards(unittest.TestCase):
         self.lua.execute("""
             NS.db.newsSeen = 1000; NS.db.tutorial.done = true
             NS.db.buildings.hall = 5; NS.db.buildings.inn = 3; NS.db.goods.fish = 50
-            NS.UI.innTab = 'followers'; NS.UI.innFilter = 'all'; NS.UI.innPick = nil
+            NS.UI.innTab = 'followers'; NS.UI.innFilter = 'all'
             NS.Rand = function() return 1 end; assert(NS.Dungeons:Send('ragefire', {'mira'})); NS.Rand = nil
             NS.UI:Show('inn')
         """)
@@ -39,11 +39,10 @@ class InnCards(unittest.TestCase):
         self.assertFalse(self.ev(S + ".cards[2]:IsShown()"))
         self.assertEqual(self.ev(S + ".filter.buttons[3].label:GetText()"), "Out · 1")
 
-    def test_a_card_shows_its_summary_and_the_button_opens_the_sheet(self):
+    def test_everyone_fits_on_one_page_and_one_click_opens_the_sheet(self):
+        self.assertGreaterEqual(self.ev("#" + S + ".cards"), self.ev("NS.Inn:Total()"))
         self.press(S + ".cards[1]")
-        fid = self.ev(S + ".cards[1].fid")
-        self.assertEqual(self.ev(S + ".side.fid"), fid)
-        self.press(S + ".side.open")
+        self.assertEqual(self.ev("NS.UI.innFollower"), self.ev(S + ".cards[1].fid"))
         self.assertTrue(self.ev(S + ".sheet:IsShown()"))
 
     def test_the_dungeons_show_the_chance_as_a_bar(self):

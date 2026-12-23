@@ -102,6 +102,12 @@ function F:Plant(index, plantId)
     return true
 end
 
+-- whether a seed can be bought now, whatever the plots
+function F:CanPlant(plantId)
+    local plant = D.Plant(plantId)
+    return plant ~= nil and KH.db.level >= plant.level and KH.db.coins >= plant.cost
+end
+
 -- how long a seed takes now: shorter while someone works in the Garden
 function F:GrowTime(plant)
     local bonus = KH.Inn and KH.Inn:WorkBonus("garden") or 0

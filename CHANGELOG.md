@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.4.0-alpha2
+- Fewer clicks: on the map, one click on a building opens its screen again. The drawer under the map is gone.
+- The window opens on the map again. "Today" stays in the menu, and the Settings can open the window on it.
+- After the harvest, the same button on the map and on "Today" plants every plot again with the chosen seed.
+- At the Inn, one click on a card opens the follower's sheet, and all the followers fit on one page.
+- The "Now" bar at the foot of the screens is gone.
+
+### Em português
+- Menos cliques: no mapa, um clique na construção volta a abrir a tela dela. A gaveta embaixo do mapa saiu.
+- A janela volta a abrir no mapa. "Hoje" continua no menu, e nos Ajustes dá para abrir a janela nela.
+- Depois da colheita, o mesmo botão, no mapa e em "Hoje", planta de novo em todos os canteiros com a semente escolhida.
+- Na Estalagem, um clique na carta abre a ficha do seguidor, e todos cabem numa página só.
+- A barra "Agora", no pé das telas, saiu.
+
 ## 2.4.0-alpha1
 - A new window, larger, with a menu on the left: the places of the village in groups (Village, Production, Trade, Adventure), with a number where something waits.
 - A building not built yet is grey in the menu and opens the Hall, where it is built. The achievements and the settings moved to the bottom of the menu.

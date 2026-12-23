@@ -388,9 +388,6 @@ def homestead(out):
     for tab in ("today", "garden", "orders"):
         scene("1f-compacta-" + tab, "ptBR", mid, "today", frame="KorumHomesteadCompact",
               after=f"NS.UI:ShowCompact('{tab}'); NS.UI.compact.frame:ClearAllPoints(); NS.UI.compact.frame:SetPoint('CENTER')")
-    scene("1b-gaveta-horta", "ptBR", mid, "village", before_view="NS.UI.drawer = 'garden'")
-    scene("1c-drawer-mine-english", "enUS", mid, "village", before_view="NS.UI.drawer = 'mine'")
-    scene("1d-gaveta-celeiro", "ptBR", mid, "village", before_view="NS.UI.drawer = 'barn'")
     scene("2-vila-em-jogo", "ptBR", mid, "village")
     first = mid.replace("seen = {hall = true, garden = true, barn = true, market = true, mine = true, pond = true, workshop = true, inn = true}", "seen = {}")
     scene("3a-sede-tutorial", "ptBR", first, "hall")

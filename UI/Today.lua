@@ -8,7 +8,7 @@ local GoodTex, SetIcon = P.GoodTex, P.SetIcon
 local BuildingArt, BuildingName = P.BuildingArt, P.BuildingName
 
 -- ----------------------------------------------------------------------------
--- "Today" (2.4, docs/plano-interface-2.4.md): the first screen of the window. On top, what happened while the window was
+-- "Today" (2.4, docs/plano-interface-2.4.md): the day on one screen, from the menu. On top, what happened while the window was
 -- closed (Away.lua has the numbers) or what waits now, with "Collect all" (harvest the Garden, bring the groups in: the
 -- owner's decision, 14/12). Under it the Garden, the Mine and the Pond, the orders of the Market; on the right the
 -- groups, the visitor and a line of one of the people of the village. Delivering stays one button per order.
@@ -288,6 +288,10 @@ local function BuildToday(win)
                 Notice(Reason(why))
             end
             UI:Refresh()
+        elseif card.action == "plant" then
+            local n, why = KH.Farm:PlantAll(KH.db.selected)
+            if n > 0 then Notice(T("plantedN", n)) elseif why then Notice(Reason(why)) end
+            UI:Refresh()
         else
             UI:Go(UI:NavItem(card.action))
         end
@@ -358,16 +362,18 @@ local function BuildToday(win)
             if level == 0 then
                 status, label, action = T("todayLocked"), T("openHall"), "hall"
             elseif id == "garden" then
-                local ready, soonest = 0, nil
+                local ready, empty, soonest = 0, 0, nil
                 for i = 1, KH.db.nplots do
                     local st, _, left = KH.Farm:Status(i)
                     if st == "ready" then ready = ready + 1
+                    elseif st == "empty" then empty = empty + 1
                     elseif st == "growing" and (not soonest or left < soonest) then soonest = left end
                 end
                 frac = ready / math.max(1, KH.db.nplots)
                 status = T("todayGardenReady", ready, KH.db.nplots)
                 if ready == 0 and soonest then status = T("todayGardenNext", KH.Duration(soonest)) end
-                if ready > 0 then label, action, hot = T("harvestAll"), "harvest", true end
+                if ready > 0 then label, action, hot = T("harvestAll"), "harvest", true
+                elseif empty > 0 and KH.Farm:CanPlant(KH.db.selected) then label, action, hot = T("plantAll"), "plant", true end
             else
                 local good = V.MAKES[id]
                 local have = V:Good(good)

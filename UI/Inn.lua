@@ -198,7 +198,7 @@ local function BuildInn(win)
     list:SetAllPoints(s.frame)
     s.list = list
     s.rows = {}
-    P.BuildInnCards(s, list, TOP, 48)          -- 2.4: the followers in cards, the summary on the right (UI/InnCards.lua)
+    P.BuildInnCards(s, list, TOP, 48)          -- 2.4: the followers in cards; a click opens the sheet (UI/InnCards.lua)
     s.action = Kit.Button(s.frame, 220, 36, "", function()
         local coins = Dg:CollectAll()
         -- each group that came back shows its result card (s.result); an old mission only has coins to tell
@@ -874,7 +874,7 @@ local function BuildInn(win)
             s.head:SetText(T("innH")); s.sub:SetText(T("innS"))
         end
         local ids = In:RoomList()
-        s:PaintCards(QUALITY, QName, StateText)
+        s:PaintCards(QUALITY, QName)
         local nextDef = KH.Balance.FOLLOWERS[V:Level("inn") + 1]
         if nextDef and nextDef.from then nextDef = nil end      -- the six of the village come with the Inn
         local lodged = In:Count() - #ids

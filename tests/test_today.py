@@ -1,4 +1,4 @@
-"""2.4, step I2: the "Today" screen and the "Now" bar (docs/plano-interface-2.4.md)."""
+"""2.4, step I2: the "Today" screen (docs/plano-interface-2.4.md)."""
 import pathlib
 import sys
 import unittest
@@ -23,9 +23,9 @@ class Today(unittest.TestCase):
         """)
 
     def show(self):
-        self.lua.execute("NS.UI:Show()")
+        self.lua.execute("NS.UI:Show('today')")
 
-    def test_the_window_opens_on_today_with_its_line_in_the_menu(self):
+    def test_today_has_its_line_in_the_menu(self):
         self.show()
         self.assertEqual(self.ev("NS.UI.view"), "today")
         self.assertTrue(self.ev("NS.UI.navItems.today.active"))
@@ -59,23 +59,14 @@ class Today(unittest.TestCase):
         self.press("NS.UI.screens.today.places.pond.button")
         self.assertEqual(self.ev("NS.UI.view"), "hall")
 
-    def test_the_now_bar_shows_what_runs_and_opens_it(self):
-        self.lua.execute("""
-            NS.Farm:Plant(1, 2447)
-            NS.Rand = function() return 1 end; assert(NS.Dungeons:Send('ragefire', {'mira'})); NS.Rand = nil
-        """)
+    def test_after_the_harvest_the_same_button_plants_again(self):
+        self.lua.execute("NS.Farm:PlantAll(2447); NOW = NOW + 8 * 3600")
         self.show()
-        chips = "NS.UI.now.chips"
-        self.assertEqual(self.ev(chips + "[1].go"), "garden")
-        self.assertEqual(self.ev(chips + "[2].go"), "inn")
-        self.press(chips + "[1]")
-        self.assertEqual(self.ev("NS.UI.view"), "garden")
-        self.assertTrue(self.ev(chips + "[1]:IsShown()"))           # the bar stays on every screen
-
-    def test_nothing_running_says_so(self):
-        self.lua.execute("NS.db.buildings.garden = 0")
-        self.show()
-        self.assertEqual(self.ev("NS.UI.now.idle:GetText()"), "Nothing running. Plant in the Garden or send a group.")
+        button = "NS.UI.screens.today.places.garden.button"
+        self.press(button)
+        self.assertEqual(self.ev(button + ".label:GetText()"), "Plant all")
+        self.press(button)
+        self.assertEqual(self.ev("(NS.Farm:Status(1))"), "growing")
 
 
 if __name__ == "__main__":

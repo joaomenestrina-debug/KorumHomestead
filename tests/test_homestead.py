@@ -328,9 +328,7 @@ class Homestead(unittest.TestCase):
         self.assertEqual(self.ev(s + ".head:GetText()"), "1 group is back")
         self.press(s + ".action")
         self.assertEqual(self.ev("(NS.Inn:State('mira'))"), "home")
-        self.press(s + ".cards[1]")                                      # 2.4: a card, the summary on the right
-        self.assertEqual(self.ev(s + ".side.fid"), "mira")
-        self.press(s + ".side.open")                                     # and the whole sheet
+        self.press(s + ".cards[1]")                                      # one click on the card: the sheet
         self.assertTrue(self.ev(s + ".sheet:IsShown()"))
         self.assertIn("Ragefire Chasm", self.ev(s + ".sheet.journal[1]:GetText()"))
 
@@ -351,11 +349,7 @@ class Homestead(unittest.TestCase):
         self.open("village")
         self.assertEqual(self.ev(v + ".mine.name:GetText()"), "Mine · 1")
         self.assertEqual(self.ev(v + ".mine.note:GetText()"), "6 / 40 Ore")
-        self.press(v + ".mine")                                                # built: the drawer under the map (2.4)
-        self.assertEqual(self.ev("NS.UI.view"), "village")
-        self.assertEqual(self.ev("NS.UI.screens.village.drawer.id"), "mine")
-        self.assertEqual(self.ev("NS.UI.screens.village.drawer.stock:GetText()"), "6 / 40 Ore")
-        self.press("NS.UI.screens.village.drawer.open")                       # and its own screen, which leads to the Barn
+        self.press(v + ".mine")                                                # built: one click and its screen opens
         self.assertEqual(self.ev("NS.UI.view"), "mine")
         self.press("NS.UI.screens.mine.action")
         self.assertEqual(self.ev("NS.UI.view"), "barn")
@@ -509,8 +503,7 @@ class Homestead(unittest.TestCase):
 
     def test_the_village_is_the_first_screen_and_every_building_is_a_door(self):
         self.lua.execute("SlashCmdList.KORUMHOMESTEAD('')")
-        self.assertEqual(self.ev("NS.UI.view"), "today")                  # 2.4: the window opens on "Today"
-        self.press("NS.UI.navItems.village")
+        self.assertEqual(self.ev("NS.UI.view"), "village")
         v = "NS.UI.screens.village"
         self.assertEqual(self.ev(v + ".head:GetText()"), "Welcome to your village")
         self.assertTrue(self.ev(v + ".spots.garden.calls"))           # the first step points at the Garden
@@ -534,6 +527,10 @@ class Homestead(unittest.TestCase):
         self.press(v + ".primary")                                     # harvest everything from the map
         self.assertEqual(self.ev("NS.db.crops[2447]"), 2 * self.ev("NS.Data.Yield(NS.Data.Plant(2447), 60)"))
         self.lua.execute("NS.db.coins = 10000000; NS.db.crops = {}; NS.UI:Refresh()")
+        self.assertEqual(self.ev(v + ".primary.label:GetText()"), "Plant all")     # the same button plants again
+        self.press(v + ".primary")
+        self.assertEqual(self.ev("(NS.Farm:Status(1))"), "growing")
+        self.assertEqual(self.ev("(NS.Farm:Status(2))"), "growing")
         self.assertEqual(self.ev(v + ".mode"), "hall")                 # nothing to harvest: a building can be improved
         self.assertTrue(self.ev(v + ".spots.hall.calls"))
         self.press(v + ".primary")

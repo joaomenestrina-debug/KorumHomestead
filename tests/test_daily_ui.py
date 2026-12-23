@@ -30,8 +30,8 @@ class Base(unittest.TestCase):
         """The top of "Today" tells what happened while away (2.4: the card became the top of the first screen)."""
         return self.ev("NS.UI.view == 'today' and NS.UI.awaySummary ~= nil")
 
-    def reopen(self):
-        self.lua.execute("NS.UI:Show()")
+    def reopen(self, view="today"):
+        self.lua.execute(f"NS.UI:Show('{view}')")
 
     def line(self, i):
         return self.ev(f"NS.UI.screens.today.lines[{i}].text:GetText()")
@@ -71,7 +71,6 @@ class AwayCard(Base):
         self.lua.execute("NOW = NOW + 600")
         self.reopen()
         self.assertFalse(self.card())
-        self.assertEqual(self.ev("NS.UI.view"), "today")
         self.assertEqual(self.ev("NS.UI.screens.today.head:GetText()"), "Your village today")
 
     def test_the_first_opening_after_the_update_tells_nothing(self):
@@ -90,10 +89,21 @@ class AwayCard(Base):
         self.assertEqual(self.ev("NS.UI.view"), "village")
         self.assertEqual(self.ev("NS.Farm:ReadyCount()"), 2)
 
-    def test_the_settings_can_open_the_window_on_the_map(self):
-        self.lua.execute("NS.db.startMap = true")
-        self.reopen()
+    def test_the_window_opens_on_the_map_even_after_hours_and_today_keeps_the_summary(self):
+        self.village()
+        self.open("village")
+        self.close()
+        self.lua.execute(f"NOW = NOW + 8 * {HOUR}; NS.UI:Show()")
         self.assertEqual(self.ev("NS.UI.view"), "village")
+        self.press("NS.UI.navItems.today")
+        self.assertTrue(self.card())
+
+    def test_the_settings_can_open_the_window_on_today(self):
+        self.open("settings")
+        self.press("NS.UI.screens.settings.start.buttons[2]")
+        self.close()
+        self.lua.execute("NS.UI:Show()")
+        self.assertEqual(self.ev("NS.UI.view"), "today")
 
     def test_today_reminds_the_order_of_the_day(self):
         self.lua.execute("NS.db.buildings.market = 1")

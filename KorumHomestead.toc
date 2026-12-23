@@ -40,13 +40,11 @@ UI/Barn.lua
 UI/Market.lua
 UI/Settings.lua
 UI/Compact.lua
-UI/Drawer.lua
 UI/Village.lua
 UI/Hall.lua
 UI/Guide.lua
 UI/News.lua
 UI/Today.lua
-UI/Now.lua
 UI/Visitors.lua
 UI/Workshop.lua
 UI/InnCards.lua

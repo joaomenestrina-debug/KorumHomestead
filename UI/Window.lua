@@ -41,15 +41,15 @@ function UI:NavItem(id)
     return {id = id}
 end
 
--- the screen the window opens on: "Today", or the map when the Settings say so
+-- the screen the window opens on: the map, or "Today" when the Settings say so
 function UI:StartView()
-    return KH.db and KH.db.startMap and "village" or "today"
+    return KH.db and KH.db.startToday and "today" or "village"
 end
 function UI:Create()
     if self.win then return end
     local win = Kit.Window({
         name = "KorumHomesteadFrame", width = WIDTH, height = HEIGHT,
-        title = "|cff40d9c4Korum|r Homestead", logo = Kit.LOGO, rail = RAIL_W, footer = UI.NOW_H,
+        title = "|cff40d9c4Korum|r Homestead", logo = Kit.LOGO, rail = RAIL_W,
         onSelect = function(id) UI:OnSelect(id) end,
         closeTip = function() return T("close") end,
     })
@@ -174,7 +174,6 @@ function UI:Create()
             self.navItems[n.id] = item
         end
     end
-    self:BuildNow()
 
     -- what is left of the header after its buttons: the notices of the window fit there
     win.noticeRoom = function()
@@ -302,7 +301,6 @@ function UI:RefreshHeader()
         nav.today:SetBadge(today > 0 and today)
     end
     self:PaintRail()
-    self:PaintNow()
 end
 
 -- the language changed: the words of the tabs and of the open screen are written again
@@ -404,12 +402,11 @@ function UI:Show(view)
         -- what changed while the window was closed is simply shown, not animated
         self.coinsSeen, self.levelSeen = nil, nil
         Notice("")
-        -- if it was closed long enough, the top of "Today" tells what happened; the stamp starts again from now
+        -- if it was closed long enough, "Today" tells what happened on its top; the stamp starts again from now
         local away = KH.db and KH.Away:Summary()
         if KH.db then KH.Away:Mark() end
         self.frame:Show()
         self.awaySummary = away
-        if away and not view then view = "today" end
     end
     self.win:Select(view or self:StartView())
 end

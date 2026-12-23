@@ -20,10 +20,7 @@ local function SeedWindow(level)
 end
 UI.SeedWindow = SeedWindow
 
-local function CanPlant(id)
-    local plant = D.Plant(id)
-    return plant ~= nil and KH.db.level >= plant.level and KH.db.coins >= plant.cost
-end
+local function CanPlant(id) return KH.Farm:CanPlant(id) end
 
 local function PaintTile(t)
     local live = t.live and t.hover

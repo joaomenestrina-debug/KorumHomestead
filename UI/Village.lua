@@ -109,11 +109,7 @@ local function BuildVillage(win)
         b.note:SetWordWrap(false)
         b:SetScript("OnEnter", function(self) self.hover = true; s.hover = self.id; s:Paint() end)
         b:SetScript("OnLeave", function(self) self.hover = false; s.hover = nil; s:Paint() end)
-        b:SetScript("OnClick", function(self)
-            Kit.ClickSound()
-            -- the first steps (plant, wait, harvest, sell) are told on the full screens: the drawer comes after them
-            if P.DRAWER[self.id] and V:Level(self.id) > 0 and not UI:Step() then s:OpenDrawer(self.id) else UI:Show(Door(self.id)) end
-        end)
+        b:SetScript("OnClick", function(self) Kit.ClickSound(); UI:Show(Door(self.id)) end)
         s.spots[id] = b
     end
 
@@ -163,9 +159,6 @@ local function BuildVillage(win)
     s.detail:SetPoint("LEFT", s.frame, "BOTTOMLEFT", 0, 18)
     s.detail:SetWidth(W - 240)
     s.detail:SetWordWrap(true)
-    P.BuildDrawer(s, mapH)
-    s.drawer.id = UI.drawer
-    s:Layout()
 
     -- what waits for the player breathes softly; the building under the mouse lights up
     s.clock = 0
@@ -211,6 +204,10 @@ local function BuildVillage(win)
             elseif why then
                 Notice(Reason(why))
             end
+            UI:Refresh()
+        elseif self.mode == "plant" then                    -- right after the harvest: the same button plants again
+            local n, why = KH.Farm:PlantAll(KH.db.selected)
+            if n > 0 then Notice(T("plantedN", n)) elseif why then Notice(Reason(why)) end
             UI:Refresh()
         else
             UI:Show(self.mode or "garden")
@@ -321,6 +318,10 @@ local function BuildVillage(win)
             self.head:SetText(ready == 1 and T("headReadyOne") or T("headReadyMany", ready))
             self.sub:SetText(T("vilReadyS"))
             self.mode, label = "harvest", T("harvestAll")
+        elseif empty > 0 and V:Level("garden") > 0 and KH.Farm:CanPlant(db.selected) then
+            self.head:SetText(T("headEmpty"))
+            self.sub:SetText(T("vilReplantS", D.Name(db.selected)))
+            self.mode, label = "plant", T("plantAll")
         elseif deliverable > 0 then
             self.head:SetText(T(deliverable == 1 and "vilDeliverOneH" or "vilDeliverH", deliverable))
             self.sub:SetText(T("vilDeliverS"))
@@ -345,7 +346,6 @@ local function BuildVillage(win)
             self.idle = T("vilTip")
         end
         self:Paint()
-        self:PaintDrawer()
     end
     return s
 end
